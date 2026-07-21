@@ -34,7 +34,7 @@ export const createProduct = catchAsyncErrors(async (req, res, next) => {
 
     for (const image of images) {
       const result = await cloudinary.uploader.upload(image.tempFilePath, {
-        folder: `Vastamaya/${category}`,
+        folder: "saree_Product_Images",
         width: 1000,
         crop: "scale",
       });
@@ -47,7 +47,7 @@ export const createProduct = catchAsyncErrors(async (req, res, next) => {
   }
 
   const product = await database.query(
-    `INSERT INTO products (name, description, price, category, stock, images, created_by) VALUES (₹100, ₹200, ₹300...) RETURNING *`,
+    `INSERT INTO products (name, description, price, category, stock, images, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
     [
       name,
       description,
@@ -207,7 +207,7 @@ export const updateProduct = catchAsyncErrors(async (req, res, next) => {
   }
   const result = await database.query(
     `UPDATE products SET name = $1, description = $2, price = $3, category = $4, stock = $5 WHERE id = $6 RETURNING *`,
-    [name, description, price , category, stock, productId]
+    [name, description, price / 283, category, stock, productId]
   );
   res.status(200).json({
     success: true,
