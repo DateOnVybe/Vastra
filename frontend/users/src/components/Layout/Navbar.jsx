@@ -13,11 +13,11 @@ import { AnnouncementBar } from "./AnnouncementBar";
 import logo from "../../assets/VastraLogo.png";
 
 const NAV_LINKS = [
-  { label: "Shop", to: "/shop", hasDropdown: true },
-  { label: "New Arrivals", to: "/new-arrivals" },
-  { label: "Bridal", to: "/bridal" },
-  { label: "Festival", to: "/festival" },
-  { label: "Heritage", to: "/heritage" },
+  { label: "Shop", to: "/products", hasDropdown: true },
+  { label: "New Arrivals", to: "/products" },
+  { label: "Bridal", to: "/products" },
+  { label: "Festival", to: "/products" },
+  { label: "Heritage", to: "/products" },
 ];
 
 const Navbar = () => {
