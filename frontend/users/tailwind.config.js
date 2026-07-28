@@ -8,6 +8,14 @@ module.exports = {
     "./app/**/*.{js,jsx,ts,tsx}",
     "./src/**/*.{js,jsx,ts,tsx}",
   ],
+
+
+  fontFamily: {
+  serif: ['"Cormorant Garamond"', 'serif'],
+  sans: ['Inter', 'sans-serif'],
+},
+
+
   prefix: "",
   theme: {
     container: {

@@ -27,12 +27,28 @@ import Payment from "./pages/Payment";
 import About from "./pages/About";
 import FAQ from "./pages/FAQ";
 import Contact from "./pages/Contact";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import RefundPolicy from "./pages/RefundPolicy";
 import NotFound from "./pages/NotFound";
+import ShippingPolicy from "./pages/ShippingPolicy";
+import TermsConditions from "./pages/TermsCondition";
+
 
 const App = () => {
   const { authUser, isCheckingAuth } = useSelector((state) => state.auth);
   const { products, loading: productsLoading } = useSelector((state) => state.product);
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const oauthToken = params.get("token");
+    if (oauthToken) {
+      localStorage.setItem("token", oauthToken); // or however your axiosInstance reads the token
+      dispatch(getUser());
+      // Clean the token out of the URL bar
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, [dispatch]);
 
   // Check session once on mount
   useEffect(() => {
@@ -43,10 +59,10 @@ const App = () => {
   useEffect(() => {
     dispatch(fetchAllProducts({
       category: "",
-      price :"0-10000",
+      price: "0-10000",
       search: "",
       rating: ""
-,      availability: "",
+      , availability: "",
       page: 1,
     }));
   }, [dispatch]);
@@ -86,8 +102,12 @@ const App = () => {
             <Route path="/orders" element={<Orders />} />
             <Route path="/payment" element={<Payment />} />
             <Route path="/about" element={<About />} />
+            <Route path="/returns" element={<RefundPolicy />} />
+            <Route path="/shipping" element={<ShippingPolicy />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsConditions />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
 

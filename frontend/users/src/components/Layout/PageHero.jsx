@@ -2,86 +2,97 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 
-export function PageHero({
+const PageHero = ({
   eyebrow = "Vastramaya",
   title,
   subtitle,
-  crumbs = [],
+  crumbs,
   children,
-}) {
+}) => {
   return (
-    <section className="relative overflow-hidden border-b border-border">
-      {/* Background */}
-      <div className="absolute inset-0 -z-10 opacity-[0.06]" aria-hidden>
-        <div className="silk-wave absolute -top-40 -left-40 h-[400px] w-[900px] rounded-full bg-primary blur-3xl" />
-        <div className="silk-wave absolute -bottom-40 -right-40 h-[400px] w-[900px] rounded-full bg-[var(--color-gold)] blur-3xl" />
+    <section className="relative overflow-hidden bg-[#FFF9F5] border-b border-[#E8DDD1]">
+      {/* Background Blur */}
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-44 -left-32 w-[700px] h-[350px] rounded-full bg-[#7B1E3A]/10 blur-3xl"></div>
+        <div className="absolute -bottom-44 -right-32 w-[700px] h-[350px] rounded-full bg-[#D4AF37]/10 blur-3xl"></div>
       </div>
 
-      <div className="container-luxe py-14 md:py-24 text-center">
-        {crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="mb-6 flex justify-center">
-            <ol className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              {crumbs.map((crumb, index) => (
-                <li
-                  key={`${crumb.label}-${index}`}
-                  className="flex items-center gap-1.5"
-                >
-                  {crumb.href ? (
+      <div className="max-w-6xl mx-auto px-4 py-12 md:py-20 text-center">
+
+        {/* Breadcrumb */}
+        {crumbs && (
+          <nav className="mb-5 flex justify-center">
+            <ol className="flex items-center gap-2 text-sm text-gray-500">
+              {crumbs.map((item, index) => (
+                <li key={index} className="flex items-center gap-2">
+
+                  {item.href ? (
                     <Link
-                      to={crumb.href}
-                      className="transition-colors hover:text-primary"
+                      to={item.href}
+                      className="hover:text-[#7B1E3A] transition"
                     >
-                      {crumb.label}
+                      {item.label}
                     </Link>
                   ) : (
-                    <span className="text-foreground">{crumb.label}</span>
+                    <span className="text-[#2A2420] font-medium">
+                      {item.label}
+                    </span>
                   )}
 
                   {index < crumbs.length - 1 && (
-                    <ChevronRight
-                      size={12}
-                      className="text-muted-foreground/60"
-                    />
+                    <ChevronRight size={14} />
                   )}
+
                 </li>
               ))}
             </ol>
           </nav>
         )}
 
+        {/* Eyebrow */}
         <motion.p
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-3 text-[11px] uppercase tracking-[0.3em] gold-text"
+          className="uppercase tracking-[0.35em] text-xs font-semibold text-[#7B1E3A]"
         >
           {eyebrow}
         </motion.p>
 
+        {/* Heading */}
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="font-display text-4xl md:text-6xl leading-[1.05] text-foreground"
+          transition={{ duration: 0.6 }}
+          className="mt-3 text-4xl md:text-6xl font-bold text-[#2A2420]"
+          style={{ fontFamily: "'Cormorant Garamond', serif" }}
         >
           {title}
         </motion.h1>
 
-        <div className="gold-divider mx-auto mt-6" />
+        {/* Divider */}
+        <div className="w-28 h-[3px] bg-[#D4AF37] mx-auto rounded-full mt-6"></div>
 
+        {/* Subtitle */}
         {subtitle && (
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            className="mx-auto mt-5 max-w-2xl leading-relaxed text-muted-foreground"
+            transition={{ delay: 0.25 }}
+            className="mt-6 max-w-3xl mx-auto text-[#5B564E] leading-8 text-lg"
           >
             {subtitle}
           </motion.p>
         )}
 
-        {children && <div className="mt-8">{children}</div>}
+        {children && (
+          <div className="mt-10">
+            {children}
+          </div>
+        )}
       </div>
     </section>
   );
-}
+};
+
+export default PageHero;

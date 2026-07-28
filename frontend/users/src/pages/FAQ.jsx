@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { PageHero } from "../components/Layout/PageHero";
+import  PageHero  from "../components/common/PageHero";
 
 const CATS = ["Orders", "Shipping", "Returns", "Care", "Bespoke"];
 

@@ -1,134 +1,165 @@
 import ErrorHandler from "../middlewares/errorMiddleware.js";
 import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import database from "../database/db.js";
-import { generatePaymentIntent } from "../utils/generatePaymentIntent.js";
+// import { generatePaymentIntent } from "../utils/generatePaymentIntent.js";
+import { generateRazorpayOrder } from "../utils/generateRazorpayOrder.js";
 
 export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
-  const {
-    full_name,
-    state,
-    city,
-    country,
-    address,
-    pincode,
-    phone,
-    orderedItems,
-  } = req.body;
-  if (
-    !full_name ||
-    !state ||
-    !city ||
-    !country ||
-    !address ||
-    !pincode ||
-    !phone
-  ) {
-    return next(
-      new ErrorHandler("Please provide complete shipping details.", 400)
-    );
-  }
+  try {
+    console.log("========== NEW ORDER ==========");
+    console.log("BODY:", req.body);
+    console.log("USER:", req.user);
 
-  const items = Array.isArray(orderedItems)
-    ? orderedItems
-    : JSON.parse(orderedItems);
+    const {
+      full_name,
+      state,
+      city,
+      country,
+      address,
+      pincode,
+      phone,
+      orderedItems,
+    } = req.body;
 
-  if (!items || items.length === 0) {
-    return next(new ErrorHandler("No items in cart.", 400));
-  }
-  const productIds = items.map((item) => item.product.id);
-  const { rows: products } = await database.query(
-    `SELECT id, price, stock, name FROM products WHERE id = ANY($1::uuid[])`,
-    [productIds]
-  );
-
-  let total_price = 0;
-  const values = [];
-  const placeholders = [];
-
-  items.forEach((item, index) => {
-    const product = products.find((p) => p.id === item.product.id);
-
-    if (!product) {
+    if (
+      !full_name ||
+      !state ||
+      !city ||
+      !country ||
+      !address ||
+      !pincode ||
+      !phone
+    ) {
       return next(
-        new ErrorHandler(`Product not found for ID: ${item.product.id}`, 404)
+        new ErrorHandler("Please provide complete shipping details.", 400)
       );
     }
 
-    if (item.quantity > product.stock) {
-      return next(
-        new ErrorHandler(
-          `Only ${product.stock} units available for ${product.name}`,
-          400
-        )
-      );
+    const items = Array.isArray(orderedItems)
+      ? orderedItems
+      : JSON.parse(orderedItems);
+
+    console.log("ITEMS:", items);
+
+    if (!items || items.length === 0) {
+      return next(new ErrorHandler("No items in cart.", 400));
     }
 
-    const itemTotal = product.price * item.quantity;
-    total_price += itemTotal;
+    const productIds = items.map((item) => item.product.id);
 
-    values.push(
-      null,
-      product.id,
-      item.quantity,
-      product.price,
-      item.product.images[0].url || "",
-      product.name
+    console.log("PRODUCT IDS:", productIds);
+
+    const { rows: products } = await database.query(
+      `SELECT id, price, stock, name FROM products WHERE id = ANY($1::uuid[])`,
+      [productIds]
     );
 
-    const offset = index * 6;
+    console.log("PRODUCTS:", products);
 
-    placeholders.push(
-      `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${
-        offset + 5
-      }, $${offset + 6})`
+    let total_price = 0;
+    const values = [];
+    const placeholders = [];
+
+    items.forEach((item, index) => {
+      const product = products.find((p) => p.id === item.product.id);
+
+      if (!product) {
+        throw new Error(`Product not found: ${item.product.id}`);
+      }
+
+      const itemTotal = product.price * item.quantity;
+      total_price += itemTotal;
+
+      values.push(
+        null,
+        product.id,
+        item.quantity,
+        product.price,
+        item.product.images?.[0]?.url || "",
+        product.name
+      );
+
+      const offset = index * 6;
+
+      placeholders.push(
+        `($${offset + 1},$${offset + 2},$${offset + 3},$${offset + 4},$${offset + 5},$${offset + 6})`
+      );
+    });
+
+    const tax_price = 0.18;
+    const shipping_price = total_price >= 50 ? 0 : 2;
+
+    total_price = Math.round(
+      total_price + total_price * tax_price + shipping_price
     );
-  });
 
-  const tax_price = 0.18;
-  const shipping_price = total_price >= 50 ? 0 : 2;
-  total_price = Math.round(
-    total_price + total_price * tax_price + shipping_price
-  );
+    console.log("TOTAL:", total_price);
 
-  const orderResult = await database.query(
-    `INSERT INTO orders (buyer_id, total_price, tax_price, shipping_price) VALUES ($1, $2, $3, $4) RETURNING *`,
-    [req.user.id, total_price, tax_price, shipping_price]
-  );
+    const orderResult = await database.query(
+      `INSERT INTO orders (buyer_id,total_price,tax_price,shipping_price)
+       VALUES ($1,$2,$3,$4)
+       RETURNING *`,
+      [req.user.id, total_price, tax_price, shipping_price]
+    );
 
-  const orderId = orderResult.rows[0].id;
+    console.log("ORDER:", orderResult.rows[0]);
 
-  for (let i = 0; i < values.length; i += 6) {
-    values[i] = orderId;
+    const orderId = orderResult.rows[0].id;
+
+    for (let i = 0; i < values.length; i += 6) {
+      values[i] = orderId;
+    }
+
+    await database.query(
+      `INSERT INTO order_items
+      (order_id,product_id,quantity,price,image,title)
+      VALUES ${placeholders.join(",")}`,
+      values
+    );
+
+    await database.query(
+      `INSERT INTO shipping_info
+      (order_id,full_name,state,city,country,address,pincode,phone)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+      [
+        orderId,
+        full_name,
+        state,
+        city,
+        country,
+        address,
+        pincode,
+        phone,
+      ]
+    );
+
+    console.log("Creating Razorpay Order...");
+
+    const paymentResponse = await generateRazorpayOrder(
+      orderId,
+      total_price
+    );
+
+    console.log("RAZORPAY RESPONSE:", paymentResponse);
+
+    if (!paymentResponse.success) {
+      return next(new ErrorHandler("Payment failed", 500));
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Order created successfully.",
+      razorpayOrder: paymentResponse.order,
+      key: process.env.RAZORPAY_KEY_ID,
+      total_price,
+    });
+  } catch (err) {
+    console.log("========== ERROR ==========");
+    console.log(err);
+    console.log(err.stack);
+
+    return next(err);
   }
-
-  await database.query(
-    `
-    INSERT INTO order_items (order_id, product_id, quantity, price, image, title)
-    VALUES ${placeholders.join(", ")} RETURNING *
-    `,
-    values
-  );
-
-  await database.query(
-    `
-    INSERT INTO shipping_info (order_id, full_name, state, city, country, address, pincode, phone)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *
-    `,
-    [orderId, full_name, state, city, country, address, pincode, phone]
-  );
-
-  const paymentResponse = await generatePaymentIntent(orderId, total_price);
-
-  if (!paymentResponse.success) {
-    return next(new ErrorHandler("Payment failed. Try again.", 500));
-  }
-
-  res.status(200).json({
-    success: true,
-    message: "Order placed successfully. Please proceed to payment.",
-    paymentIntent: paymentResponse.clientSecret,
-    total_price,
-  });
 });
 
 export const fetchSingleOrder = catchAsyncErrors(async (req, res, next) => {

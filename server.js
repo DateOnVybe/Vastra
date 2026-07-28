@@ -1,7 +1,8 @@
-import app from "./app.js";
-import cors from "cors";
+import { config } from "dotenv";
 import { v2 as cloudinary } from "cloudinary";
 
+// ✅ Load environment variables FIRST
+config({ path: "./config/config.env" }); // Change this path if your file is elsewhere
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLIENT_NAME,
@@ -9,6 +10,9 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_CLIENT_SECRET,
 });
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server is running on port ${process.env.PORT}`);
+// Import app AFTER loading .env
+const { default: app } = await import("./app.js");
+
+app.listen(process.env.PORT || 5000, () => {
+  console.log(`Server is running on port ${process.env.PORT || 5000}`);
 });

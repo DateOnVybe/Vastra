@@ -3,7 +3,7 @@ import { Mail, Phone, MapPin, Instagram, Facebook, Youtube, ArrowUp } from "luci
 
 const FOOTER_LINKS = {
   shop: [
-    { name: "New Arrivals", path: "/new-arrivals" },
+    // { name: "New Arrivals", path: "/new-arrivals" },
     { name: "Best Sellers", path: "/best-sellers" },
     { name: "Bridal", path: "/bridal" },
     { name: "Festival", path: "/festival" },
@@ -12,15 +12,16 @@ const FOOTER_LINKS = {
   company: [
     { name: "Our Story", path: "/about" },
     { name: "Contact Us", path: "/contact" },
-    { name: "Journal", path: "/journal" },
-    { name: "Careers", path: "/careers" },
-    { name: "Press", path: "/press" },
+       { name: "FAQs", path: "/faq" },
+    // { name: "Journal", path: "/journal" },
+    // { name: "Careers", path: "/careers" },
+    // { name: "Press", path: "/press" },
   ],
   support: [
-    { name: "FAQs", path: "/faq" },
+ 
     { name: "Shipping Policy", path: "/shipping" },
     { name: "Returns & Refunds", path: "/returns" },
-    { name: "Size & Care Guide", path: "/size-guide" },
+
     { name: "Privacy Policy", path: "/privacy" },
     { name: "Terms & Conditions", path: "/terms" },
   ],
@@ -138,7 +139,7 @@ const Footer = () => {
         <div className="border-t border-[#4A3E3B] mt-10 pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#B8AFA0]">
             <span className="flex items-center gap-1.5">
-              <Mail size={13} /> info@vastramaya@gmail.com
+              <Mail size={13} /> info.vastramaya@gmail.com
             </span>
             <span className="flex items-center gap-1.5">
               <Phone size={13} /> +91 9277137837

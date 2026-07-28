@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Award, Heart, Sparkles, Users } from "lucide-react";
-
-import { PageHero } from "../components/Layout/PageHero";
+import  PageHero  from "../components/common/PageHero";
+// import  {PageHero}  from "../components/Layout/PageHero";
 import { SectionHeading } from "../components/Layout/SectionHeading";
 
 import banner from "../assets/banner-wedding.jpg";
@@ -35,7 +35,9 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
+       className="font-display text-4xl md:text-6xl leading-[1.05] text-foreground"
         eyebrow="Est. in the heart of India"
+        
         title="A house built on threads and promises"
         subtitle="Vastramaya was founded to keep India's most exquisite weaving traditions alive — one saree, one artisan, one heirloom at a time."
         crumbs={[
@@ -45,146 +47,195 @@ export default function AboutPage() {
       />
 
       {/* Story */}
-      <section className="container-luxe grid items-center gap-12 py-16 md:grid-cols-2 md:gap-16 md:py-24">
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-        >
-          <img
-            src={banner}
-            alt="Master weaver at his loom"
-            className="aspect-[4/5] w-full rounded-sm object-cover shadow-[var(--shadow-soft)]"
-          />
-        </motion.div>
+      <section className="max-w-7xl mx-auto px-6 py-20">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
 
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-        >
-          <p className="gold-text mb-3 text-[11px] uppercase tracking-[0.3em]">
-            Our philosophy
-          </p>
-
-          <h2 className="font-display text-3xl leading-tight md:text-4xl">
-            Where the loom breathes, elegance is born.
-          </h2>
-
-          <div className="gold-divider mt-5" />
-
-          <p className="mt-6 leading-relaxed text-muted-foreground">
-            We travel the ateliers of Varanasi, Kanchipuram, Chanderi and
-            Chennai to work directly with the last families still hand-weaving
-            on pit and jala looms. Each Vastramaya piece takes weeks—sometimes
-            months—of patient craft.
-          </p>
-
-          <p className="mt-4 leading-relaxed text-muted-foreground">
-            The result is a saree that carries the softness of hand-spun silk,
-            the warmth of pure zari, and the quiet dignity of a craft that has
-            draped Indian women for two thousand years.
-          </p>
-        </motion.div>
-      </section>
-
-      {/* Pillars */}
-      <section className="bg-muted/40 py-16 md:py-24">
-        <div className="container-luxe">
-          <SectionHeading
-            eyebrow="What we stand for"
-            title="Four threads, one weave"
-          />
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {pillars.map((pillar, index) => (
-              <motion.div
-                key={pillar.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.08,
-                }}
-                className="luxe-card hover-lift p-7"
-              >
-                <div className="mb-5 grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
-                  <pillar.icon size={20} />
-                </div>
-
-                <h3 className="font-display text-xl">
-                  {pillar.title}
-                </h3>
-
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {pillar.body}
-                </p>
-              </motion.div>
-            ))}
+          <div>
+            <img
+              src={banner}
+              alt="Master Weaver"
+              className="w-full h-[600px] object-cover rounded-3xl shadow-xl hover:scale-[1.02] transition duration-500"
+            />
           </div>
+
+          <div>
+
+            <p className="uppercase tracking-[6px] text-[#D4AF37] text-sm font-medium">
+              OUR PHILOSOPHY
+            </p>
+
+            <h2
+              className="text-5xl mt-4 text-[#2A2420]"
+              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            >
+              Where Tradition Meets
+              <br />
+              Timeless Luxury
+            </h2>
+
+            <div className="w-24 h-[3px] bg-[#D4AF37] mt-6 mb-8"></div>
+
+            <p className="text-[#5B564E] leading-8 text-lg">
+              We travel across India's historic weaving clusters to work directly with
+              artisans preserving centuries-old craftsmanship. Every saree carries
+              generations of heritage.
+            </p>
+
+            <p className="text-[#5B564E] leading-8 mt-6 text-lg">
+              Every weave is handcrafted with patience, precision and passion—making
+              each creation a timeless heirloom rather than a seasonal trend.
+            </p>
+
+            <button className="mt-10 bg-[#8B1E3F] hover:bg-[#6E1731] text-white px-8 py-4 rounded-full transition">
+              Discover Collection
+            </button>
+
+          </div>
+
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="container-luxe grid gap-10 py-16 md:grid-cols-3 md:py-24">
-        {[
-          { n: "24+", l: "Weaving clusters" },
-          { n: "1200", l: "Artisan partners" },
-          { n: "12 yrs", l: "Of craft, curated" },
-        ].map((stat) => (
-          <div
-            key={stat.l}
-            className="border-y border-border py-6 text-center md:border-x md:border-y-0"
-          >
-            <p className="font-display gold-text text-5xl md:text-6xl">
-              {stat.n}
+      <section className="bg-[#FFF9F5] py-24">
+
+        <div className="max-w-7xl mx-auto px-6">
+
+          <div className="text-center mb-16">
+
+            <p className="uppercase tracking-[5px] text-[#D4AF37] text-sm">
+              OUR VALUES
             </p>
 
-            <p className="mt-2 text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
-              {stat.l}
-            </p>
+            <h2
+              className="text-5xl mt-4 text-[#2A2420]"
+              style={{ fontFamily: "'Cormorant Garamond', serif" }}
+            >
+              Four Threads, One Weave
+            </h2>
+
           </div>
-        ))}
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+
+            {pillars.map((pillar) => (
+
+              <div
+                key={pillar.title}
+                className="bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition duration-500"
+              >
+
+                <div className="w-14 h-14 rounded-full bg-[#8B1E3F]/10 flex items-center justify-center mb-6">
+
+                  <pillar.icon size={24} className="text-[#8B1E3F]" />
+
+                </div>
+
+                <h3
+                  className="text-2xl text-[#2A2420]"
+                  style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                >
+                  {pillar.title}
+                </h3>
+
+                <p className="mt-4 text-[#5B564E] leading-7">
+                  {pillar.body}
+                </p>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        </div>
+
       </section>
 
+
+      {/* Stats */}
+      <section className="max-w-7xl mx-auto px-6 py-24">
+
+        <div className="grid md:grid-cols-3 gap-10">
+
+          {[
+            { number: "24+", title: "Weaving Clusters" },
+            { number: "1200+", title: "Artisan Partners" },
+            { number: "12+", title: "Years of Excellence" },
+          ].map((item) => (
+
+            <div
+              key={item.title}
+              className="bg-white rounded-3xl shadow-lg py-14 text-center hover:shadow-xl transition"
+            >
+
+              <h2
+                className="text-6xl text-[#D4AF37]"
+                style={{ fontFamily: "'Cormorant Garamond', serif" }}
+              >
+                {item.number}
+              </h2>
+
+              <p className="uppercase tracking-[4px] text-[#5B564E] mt-4">
+                {item.title}
+              </p>
+
+            </div>
+
+          ))}
+
+        </div>
+
+      </section>
       {/* CTA */}
-      <section className="relative overflow-hidden">
+      <section className="relative py-32 overflow-hidden">
+
         <img
           src={craft}
-          alt="Golden zari detail"
-          className="absolute inset-0 h-full w-full object-cover opacity-30"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-foreground/70" />
+        <div className="absolute inset-0 bg-black/60"></div>
 
-        <div className="container-luxe relative py-20 text-center text-background md:py-28">
-          <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-[var(--color-gold)]">
-            Come closer
+        <div className="relative z-10 max-w-4xl mx-auto text-center px-6">
+
+          <p className="uppercase tracking-[5px] text-[#D4AF37] text-sm">
+            EXPERIENCE THE CRAFT
           </p>
 
-          <h2 className="font-display text-3xl md:text-5xl">
-            Wear a story, not a trend.
+          <h2
+            className="text-5xl md:text-6xl text-white mt-6"
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
+          >
+            Wear a Story,
+            <br />
+            Not Just a Trend.
           </h2>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <p className="text-gray-300 mt-8 text-lg leading-8">
+            Every Vastramaya saree celebrates India's timeless artistry, handcrafted
+            to become a cherished heirloom for generations.
+          </p>
+
+          <div className="flex flex-wrap justify-center gap-5 mt-12">
+
             <Link
-              to="/shop"
-              className="bg-[var(--color-gold)] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-ink transition-opacity hover:opacity-90"
+              to="/products"
+              className="bg-[#D4AF37] text-[#2A2420] px-8 py-4 rounded-full font-semibold hover:scale-105 transition"
             >
-              Shop the collection
+              Shop Collection
             </Link>
 
             <Link
               to="/contact"
-              className="border border-background/60 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-background transition-colors hover:bg-background hover:text-foreground"
+              className="border border-white text-white px-8 py-4 rounded-full hover:bg-white hover:text-[#2A2420] transition"
             >
-              Speak to a stylist
+              Contact Stylist
             </Link>
+
           </div>
+
         </div>
+
       </section>
     </>
   );

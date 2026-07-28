@@ -142,7 +142,7 @@ const SearchOverlay = () => {
                     {SUGGESTIONS.map((s) => (
                       <li key={s}>
                         <Link
-                          to={`/shop?collection=${encodeURIComponent(s.toLowerCase().replace(/\s+/g, "-"))}`}
+                          to={`/products?collection=${encodeURIComponent(s.toLowerCase().replace(/\s+/g, "-"))}`}
                           onClick={close}
                           className="text-[#5B564E] hover:text-[#8B1E3F] transition-colors"
                         >

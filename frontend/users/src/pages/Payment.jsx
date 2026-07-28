@@ -1,14 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Elements } from "@stripe/react-stripe-js";
-import { loadStripe } from "@stripe/stripe-js";
-import { ArrowLeft, Check, Loader2 } from "lucide-react";
+// import { Elements } from "@stripe/react-stripe-js";
+// import { loadStripe } from "@stripe/stripe-js";
+// import { ArrowLeft, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import PaymentForm from "../components/PaymentForm";
 import { placeOrder } from "../store/slices/orderSlice";
 
-const STRIPE_PUBLIC_KEY =
-  "pk_test_51TpDBEGgU3C1O9EcoFeissKZzAHj0VpwUwXGXeTGeShadV7dvjS1t08Gh4R1SH5svT3ZFogUWeIBNT9qgu7xmdJN00c0erQ9yS";
+// const STRIPE_PUBLIC_KEY =
+//   "pk_test_51TpDBEGgU3C1O9EcoFeissKZzAHj0VpwUwXGXeTGeShadV7dvjS1t08Gh4R1SH5svT3ZFogUWeIBNT9qgu7xmdJN00c0erQ9yS";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -25,9 +26,8 @@ const Payment = () => {
   const { placingOrder } = useSelector((state) => state.order);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [step, setStep] = useState(1);
 
-  const [stripePromise, setStripePromise] = useState(null);
-  const [step, setStep] = useState(1); // 1 = shipping, 2 = payment
   const [shippingDetails, setShippingDetails] = useState({
     fullName: "",
     phone: "",
@@ -37,16 +37,40 @@ const Payment = () => {
     pincode: "",
     country: "India",
   });
-
-  useEffect(() => {
-    loadStripe(STRIPE_PUBLIC_KEY).then(setStripePromise);
-  }, []);
-
   const items = cart || [];
-  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+
+  const total = items.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
+
   const shippingCharge = total > 1999 ? 0 : 99;
+
   const tax = total * 0.18;
+
   const totalWithTax = total + tax + shippingCharge;
+
+  // const [stripePromise, setStripePromise] = useState(null);
+  // const [step, setStep] = useState(1); // 1 = shipping, 2 = payment
+  // const [shippingDetails, setShippingDetails] = useState({
+  //   fullName: "",
+  //   phone: "",
+  //   address: "",
+  //   city: "",
+  //   state: "",
+  //   pincode: "",
+  //   country: "India",
+  // });
+
+  // useEffect(() => {
+  //   loadStripe(STRIPE_PUBLIC_KEY).then(setStripePromise);
+  // }, []);
+
+  // const items = cart || [];
+  // const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  // const shippingCharge = total > 1999 ? 0 : 99;
+  // const tax = total * 0.18;
+  // const totalWithTax = total + tax + shippingCharge;
 
   // --- Guards render, not return-navigate ---
   if (!authUser) {
@@ -66,15 +90,70 @@ const Payment = () => {
     setStep(2);
   };
 
-  const handlePlaceOrder = () => {
-    dispatch(
+  const handlePlaceOrder = async () => {
+    const resultAction = await dispatch(
       placeOrder({
-        ...shippingDetails,
-        orderItems: items,
-        paymentMethod: "stripe",
+        full_name: shippingDetails.fullName,
+        phone: shippingDetails.phone,
+        address: shippingDetails.address,
+        city: shippingDetails.city,
+        state: shippingDetails.state,
+        pincode: shippingDetails.pincode,
+        country: shippingDetails.country,
+        orderedItems: items,
+        paymentMethod: "razorpay",
       })
     );
-  };
+
+    if (placeOrder.fulfilled.match(resultAction)) {
+      const { razorpayOrder, key } = resultAction.payload;
+
+      if (!razorpayOrder || !key) {
+        console.error("Missing razorpayOrder or key in response:", resultAction.payload);
+        return;
+      }
+
+      const options = {
+        key,
+        amount: razorpayOrder.amount,
+        currency: razorpayOrder.currency,
+        name: "Vastramaya",
+        description: "Order Payment",
+        order_id: razorpayOrder.id,
+        handler: function (response) {
+          console.log("Payment success:", response);
+          // response.razorpay_payment_id, response.razorpay_order_id, response.razorpay_signature
+          // TODO: send these to a backend "verify payment" endpoint, then navigate to a success page
+          navigate("/order-success");
+        },
+        prefill: {
+          name: shippingDetails.fullName,
+          contact: shippingDetails.phone,
+        },
+        theme: {
+          color: "#8B1E3F",
+        },
+        modal: {
+          ondismiss: function () {
+            console.log("Payment popup closed by user");
+          },
+        },
+      };
+
+      if (!window.Razorpay) {
+        console.error("Razorpay SDK not loaded. Check index.html script tag.");
+        return;
+      }
+
+      const rzp = new window.Razorpay(options);
+
+      rzp.on("payment.failed", function (response) {
+        console.error("Payment failed:", response.error);
+      });
+
+      rzp.open();
+    }
+  };;
 
   return (
     <div className="min-h-screen bg-[#FBF8F3]">
@@ -104,9 +183,8 @@ const Payment = () => {
           ].map((s, i) => (
             <div key={s.n} className="flex items-center gap-3">
               <div
-                className={`flex items-center gap-2 text-sm font-medium ${
-                  step >= s.n ? "text-[#8B1E3F]" : "text-[#A79E8E]"
-                }`}
+                className={`flex items-center gap-2 text-sm font-medium ${step >= s.n ? "text-[#8B1E3F]" : "text-[#A79E8E]"
+                  }`}
               >
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-xs
@@ -206,20 +284,11 @@ const Payment = () => {
             {step === 2 && (
               <div className="bg-white border border-[#EFE8DA] rounded-2xl p-6">
                 <h2 className="text-sm font-semibold text-[#2A2420] mb-4">Payment</h2>
-                {!stripePromise ? (
-                  <div className="flex items-center justify-center py-10 text-[#8C8577] text-sm gap-2">
-                    <Loader2 size={16} className="animate-spin" />
-                    Loading payment form…
-                  </div>
-                ) : (
-                  <Elements stripe={stripePromise}>
-                    <PaymentForm
-                      amount={totalWithTax}
-                      onPlaceOrder={handlePlaceOrder}
-                      isPlacing={placingOrder}
-                    />
-                  </Elements>
-                )}
+                <PaymentForm
+                  amount={totalWithTax}
+                  onPlaceOrder={handlePlaceOrder}
+                  isPlacing={placingOrder}
+                />
               </div>
             )}
           </div>
@@ -229,7 +298,10 @@ const Payment = () => {
             <h2 className="text-sm font-semibold text-[#2A2420] mb-4">Order Summary</h2>
             <div className="space-y-2 text-sm max-h-48 overflow-y-auto mb-4">
               {items.map((item) => (
-                <div key={item.id} className="flex justify-between text-[#5B564E]">
+                <div
+                  key={item.product.id}
+                  className="flex justify-between text-[#5B564E]"
+                >
                   <span className="truncate pr-2">
                     {item.product.name} × {item.quantity}
                   </span>

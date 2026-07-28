@@ -10,11 +10,20 @@ export async function createProductsTable() {
          category VARCHAR(100) NOT NULL,
          ratings DECIMAL(3,2) DEFAULT 0 CHECK (ratings BETWEEN 0 AND 5),
          images JSONB DEFAULT '[]'::JSONB,
+         specifications JSONB DEFAULT '[]'::JSONB,
+         care JSONB DEFAULT '[]'::JSONB,
          stock INT NOT NULL CHECK (stock >= 0),
          created_by UUID NOT NULL,
          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
          FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE);`;
     await database.query(query);
+
+    // Backfill columns for tables created before this schema existed
+    await database.query(`
+      ALTER TABLE products
+      ADD COLUMN IF NOT EXISTS specifications JSONB DEFAULT '[]'::JSONB,
+      ADD COLUMN IF NOT EXISTS care JSONB DEFAULT '[]'::JSONB;
+    `);
   } catch (error) {
     console.error("❌ Failed To Create Products Table.", error);
     process.exit(1);

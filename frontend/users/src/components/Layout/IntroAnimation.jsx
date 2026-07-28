@@ -88,7 +88,7 @@ export function IntroAnimation() {
               initial={{ opacity: 0, y: 20, letterSpacing: "0.5em" }}
               animate={{ opacity: 1, y: 0, letterSpacing: "0.25em" }}
               transition={{ duration: 1.4, delay: 1.2 }}
-              className="font-display text-3xl sm:text-5xl md:text-6xl text-foreground text-black/90"
+              className="font-display text-3xl sm:text-5xl md:text-6xl text-foreground text-black"
             style={{ fontFamily: "'Cormorant Garamond', serif" }} >
               VASTRAMAYA
             </motion.h1>
@@ -97,7 +97,7 @@ export function IntroAnimation() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 1, delay: 2 }}
-              className="mt-4 text-[11px] md:text-sm uppercase tracking-[0.4em] text-secondary"
+              className="mt-4 text-[11px] md:text-sm uppercase tracking-[0.4em] text-black/70"
             >
               Weaves Of Elegance
             </motion.p>

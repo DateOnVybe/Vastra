@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@tanstack/react-router": "^1.170.18",
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.7.0",
     "cookie-parser": "^1.4.7",
@@ -10,7 +11,10 @@
     "express-fileupload": "^1.5.2",
     "jsonwebtoken": "^9.0.2",
     "nodemailer": "^7.0.5",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
     "pg": "^8.16.3",
+    "razorpay": "^2.9.4",
     "stripe": "^18.4.0"
   },
   "name": "server",

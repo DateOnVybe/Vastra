@@ -9,20 +9,40 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { useState } from "react";
-import { PageHero } from "../components/Layout/PageHero";
+import PageHero from "../components/common/PageHero";
+
+const ADMIN_EMAIL = "Vermaansh30122005@gmail.com"; // <-- put the real inbox here
 
 export default function ContactPage() {
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
+    setError("");
 
-    // Backend integration here
-    setTimeout(() => {
-      navigate("/contact/success");
-    }, 700);
+    const formData = new FormData(e.target);
+
+    try {
+      const res = await fetch(
+        `https://formsubmit.co/ajax/${ADMIN_EMAIL}`,
+        {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: formData,
+        }
+      );
+
+      if (!res.ok) throw new Error("Request failed");
+
+      navigate("/contact?sent=true");
+    } catch (err) {
+      setError("Something went wrong. Please try again or WhatsApp us.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -56,6 +76,13 @@ export default function ContactPage() {
             </h2>
           </div>
 
+          {/* FormSubmit config fields */}
+          <input type="hidden" name="_subject" value="New enquiry from Vastramaya website" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          {/* Honeypot spam trap - keep hidden, must stay empty */}
+          <input type="text" name="_honey" style={{ display: "none" }} tabIndex="-1" autoComplete="off" />
+
           <div className="grid md:grid-cols-2 gap-4">
             <Field label="Full name" name="name" required />
             <Field
@@ -85,6 +112,10 @@ export default function ContactPage() {
             />
           </div>
 
+          {error && (
+            <p className="text-sm text-red-500">{error}</p>
+          )}
+
           <button
             type="submit"
             disabled={submitting}
@@ -103,27 +134,27 @@ export default function ContactPage() {
         >
           <div className="luxe-card p-6">
             <p className="text-[11px] uppercase tracking-[0.3em] gold-text mb-4">
-              Atelier
+              Vastramaya
             </p>
 
             <ContactRow
               icon={MapPin}
               title="Visit us"
-              body="Vastramaya Atelier, Kala Ghoda, Mumbai 400001, India"
+              body="Vikas Vihar Colony, 5, Sector 3, Vikas Nagar, Lucknow, Uttar Pradesh, India"
             />
 
             <ContactRow
               icon={Phone}
               title="Call"
-              body="+91 98765 43210"
-              href="tel:+919876543210"
+              body="+91 92771 37837"
+              href="tel:+919277137837"
             />
 
             <ContactRow
               icon={Mail}
               title="Email"
-              body="care@vastramaya.com"
-              href="mailto:care@vastramaya.com"
+              body={ADMIN_EMAIL}
+              href={`mailto:${ADMIN_EMAIL}`}
             />
 
             <ContactRow
@@ -140,7 +171,7 @@ export default function ContactPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <a
-                href="https://wa.me/919876543210"
+                href="https://wa.me/919277137837"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2.5 border border-border p-3 hover:border-primary transition-colors text-sm"
@@ -218,10 +249,7 @@ function ContactRow({ icon: Icon, title, body, href }) {
   );
 
   return href ? (
-    <a
-      href={href}
-      className="block hover:opacity-80 transition-opacity"
-    >
+    <a href={href} className="block hover:opacity-80 transition-opacity">
       {content}
     </a>
   ) : (

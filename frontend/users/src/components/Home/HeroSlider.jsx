@@ -47,7 +47,7 @@ const HeroSlider = () => {
                   <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                 </Link>
                 <Link
-                  to="/shop"
+                  to="/products"
                   className="inline-flex items-center gap-2 border border-[#2A2420]/25 text-[#2A2420] px-7 py-4
                     text-sm font-semibold uppercase tracking-wider hover:border-[#2A2420] transition-colors"
                 >
@@ -87,8 +87,8 @@ const HeroSlider = () => {
             />
           </AnimatePresence>
 
-          <div className="absolute -bottom-8 -left-8 hidden md:flex items-center gap-4
-            bg-white border border-[#EFE8DA] px-6 py-4 rounded-md shadow-md">
+          <div className="absolute -bottom-2 -left-5 hidden md:flex items-center gap-2
+            bg-white border border-[#EFE8DA] px-7 py-5 rounded-md shadow-md">
             <div
               className="grid h-10 w-10 place-items-center rounded-full bg-[#D4AF37]/15 text-[#8A6D1F] text-lg"
               style={{ fontFamily: "'Cormorant Garamond', serif" }}
@@ -96,8 +96,8 @@ const HeroSlider = () => {
               V
             </div>
             <div>
-              <p className="text-xs uppercase tracking-widest text-[#8C8577]">Since 2018</p>
-              <p className="text-sm font-semibold text-[#2A2420]">50,000+ women adorned</p>
+              <p className="text-xs uppercase tracking-widest text-[#8C8577]">Since 2026</p>
+              <p className="text-sm font-semibold text-[#2A2420]">Weaves of Elegance</p>
             </div>
           </div>
         </div>
