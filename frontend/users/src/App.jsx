@@ -32,6 +32,8 @@ import RefundPolicy from "./pages/RefundPolicy";
 import NotFound from "./pages/NotFound";
 import ShippingPolicy from "./pages/ShippingPolicy";
 import TermsConditions from "./pages/TermsCondition";
+import OrderSuccess from "./pages/Ordersuccess";
+import OrderFailed from "./pages/Orderfailed";
 
 
 const App = () => {
@@ -109,6 +111,8 @@ const App = () => {
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsConditions />} />
             <Route path="*" element={<NotFound />} />
+            <Route path="/order-success/:orderId" element={<OrderSuccess />} />
+<Route path="/order-failed/:orderId" element={<OrderFailed />} />
           </Routes>
 
           <Footer />

@@ -1,15 +1,10 @@
-import { useState, } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-// import { Elements } from "@stripe/react-stripe-js";
-// import { loadStripe } from "@stripe/stripe-js";
-// import { ArrowLeft, Check, Loader2 } from "lucide-react";
 import { ArrowLeft, Check } from "lucide-react";
+import { toast } from "react-toastify";
 import PaymentForm from "../components/PaymentForm";
-import { placeOrder } from "../store/slices/orderSlice";
-
-// const STRIPE_PUBLIC_KEY =
-//   "pk_test_51TpDBEGgU3C1O9EcoFeissKZzAHj0VpwUwXGXeTGeShadV7dvjS1t08Gh4R1SH5svT3ZFogUWeIBNT9qgu7xmdJN00c0erQ9yS";
+import { placeOrder, verifyRazorpayPayment,markPaymentFailed } from "../store/slices/orderSlice";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -20,7 +15,6 @@ const inputClasses =
 const labelClasses = "block text-xs font-medium text-[#5B564E] mb-1.5";
 
 const Payment = () => {
-  // --- Hooks: always called, in the same order, every render ---
   const { authUser } = useSelector((state) => state.auth);
   const { cart } = useSelector((state) => state.cart);
   const { placingOrder } = useSelector((state) => state.order);
@@ -37,40 +31,12 @@ const Payment = () => {
     pincode: "",
     country: "India",
   });
+
   const items = cart || [];
-
-  const total = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0
-  );
-
+  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const shippingCharge = total > 1999 ? 0 : 99;
-
   const tax = total * 0.18;
-
   const totalWithTax = total + tax + shippingCharge;
-
-  // const [stripePromise, setStripePromise] = useState(null);
-  // const [step, setStep] = useState(1); // 1 = shipping, 2 = payment
-  // const [shippingDetails, setShippingDetails] = useState({
-  //   fullName: "",
-  //   phone: "",
-  //   address: "",
-  //   city: "",
-  //   state: "",
-  //   pincode: "",
-  //   country: "India",
-  // });
-
-  // useEffect(() => {
-  //   loadStripe(STRIPE_PUBLIC_KEY).then(setStripePromise);
-  // }, []);
-
-  // const items = cart || [];
-  // const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  // const shippingCharge = total > 1999 ? 0 : 99;
-  // const tax = total * 0.18;
-  // const totalWithTax = total + tax + shippingCharge;
 
   // --- Guards render, not return-navigate ---
   if (!authUser) {
@@ -105,55 +71,72 @@ const Payment = () => {
       })
     );
 
-    if (placeOrder.fulfilled.match(resultAction)) {
-      const { razorpayOrder, key } = resultAction.payload;
+    if (!placeOrder.fulfilled.match(resultAction)) return;
 
-      if (!razorpayOrder || !key) {
-        console.error("Missing razorpayOrder or key in response:", resultAction.payload);
-        return;
-      }
+    const { razorpayOrder, key } = resultAction.payload;
 
-      const options = {
-        key,
-        amount: razorpayOrder.amount,
-        currency: razorpayOrder.currency,
-        name: "Vastramaya",
-        description: "Order Payment",
-        order_id: razorpayOrder.id,
-        handler: function (response) {
-          console.log("Payment success:", response);
-          // response.razorpay_payment_id, response.razorpay_order_id, response.razorpay_signature
-          // TODO: send these to a backend "verify payment" endpoint, then navigate to a success page
-          navigate("/order-success");
-        },
-        prefill: {
-          name: shippingDetails.fullName,
-          contact: shippingDetails.phone,
-        },
-        theme: {
-          color: "#8B1E3F",
-        },
-        modal: {
-          ondismiss: function () {
-            console.log("Payment popup closed by user");
-          },
-        },
-      };
-
-      if (!window.Razorpay) {
-        console.error("Razorpay SDK not loaded. Check index.html script tag.");
-        return;
-      }
-
-      const rzp = new window.Razorpay(options);
-
-      rzp.on("payment.failed", function (response) {
-        console.error("Payment failed:", response.error);
-      });
-
-      rzp.open();
+    if (!razorpayOrder || !key) {
+      console.error("Missing razorpayOrder or key in response:", resultAction.payload);
+      toast.error("Couldn't start payment. Please try again.");
+      return;
     }
-  };;
+
+    if (!window.Razorpay) {
+      console.error("Razorpay SDK not loaded. Check index.html script tag.");
+      toast.error("Payment couldn't load. Please refresh and try again.");
+      return;
+    }
+
+    const options = {
+      key,
+      amount: razorpayOrder.amount,
+      currency: razorpayOrder.currency,
+      name: "Vastramaya",
+      description: "Order Payment",
+      order_id: razorpayOrder.id,
+      handler: async function (response) {
+        // Never trust this callback alone — the backend recomputes the
+        // signature from razorpay_order_id + razorpay_payment_id and only
+        // marks the order paid if it genuinely matches.
+        const verifyResult = await dispatch(
+          verifyRazorpayPayment({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          })
+        );
+
+        if (verifyRazorpayPayment.fulfilled.match(verifyResult)) {
+          const order = verifyResult.payload?.order;
+          navigate(order?.id ? `/order-success/${order.id}` : "/order-success");
+        } else {
+         navigate(`/order-failed/${order.id}`);
+        }
+      },
+      prefill: {
+        name: shippingDetails.fullName,
+        contact: shippingDetails.phone,
+      },
+      theme: {
+        color: "#8B1E3F",
+      },
+      modal: {
+        ondismiss: function () {
+          // No backend "mark as failed" endpoint exists yet for this
+          // payment_intent_id-based schema — this just informs the user for
+          // now. See note below.
+          toast.info("Payment cancelled.");
+        },
+      },
+    };
+
+    const rzp = new window.Razorpay(options);
+ rzp.on("payment.failed", function (response) {
+    dispatch(markPaymentFailed({ orderId: order.id, reason: response.error?.description }));
+    navigate(`/order-failed/${order.id}`);
+  });
+    rzp.open();
+  };
 
   return (
     <div className="min-h-screen bg-[#FBF8F3]">
@@ -183,12 +166,19 @@ const Payment = () => {
           ].map((s, i) => (
             <div key={s.n} className="flex items-center gap-3">
               <div
-                className={`flex items-center gap-2 text-sm font-medium ${step >= s.n ? "text-[#8B1E3F]" : "text-[#A79E8E]"
-                  }`}
+                className={`flex items-center gap-2 text-sm font-medium ${
+                  step >= s.n ? "text-[#8B1E3F]" : "text-[#A79E8E]"
+                }`}
               >
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-xs
-                    ${step > s.n ? "bg-[#8B1E3F] text-white" : step === s.n ? "border-2 border-[#8B1E3F]" : "border border-[#E7DFD1]"}`}
+                    ${
+                      step > s.n
+                        ? "bg-[#8B1E3F] text-white"
+                        : step === s.n
+                        ? "border-2 border-[#8B1E3F]"
+                        : "border border-[#E7DFD1]"
+                    }`}
                 >
                   {step > s.n ? <Check size={13} /> : s.n}
                 </span>
@@ -298,10 +288,7 @@ const Payment = () => {
             <h2 className="text-sm font-semibold text-[#2A2420] mb-4">Order Summary</h2>
             <div className="space-y-2 text-sm max-h-48 overflow-y-auto mb-4">
               {items.map((item) => (
-                <div
-                  key={item.product.id}
-                  className="flex justify-between text-[#5B564E]"
-                >
+                <div key={item.product.id} className="flex justify-between text-[#5B564E]">
                   <span className="truncate pr-2">
                     {item.product.name} × {item.quantity}
                   </span>

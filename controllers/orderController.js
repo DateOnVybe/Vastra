@@ -154,12 +154,15 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
       total_price,
     });
   } catch (err) {
-    console.log("========== ERROR ==========");
-    console.log(err);
-    console.log(err.stack);
+  console.error("========== ERROR ==========");
+  console.error(err);
+  console.error(err.stack);
 
-    return next(err);
-  }
+  return res.status(500).json({
+    success: false,
+    message: err.message,
+  });
+}
 });
 
 export const fetchSingleOrder = catchAsyncErrors(async (req, res, next) => {

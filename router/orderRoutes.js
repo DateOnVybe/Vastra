@@ -13,6 +13,10 @@ import {
 } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
+router.post("/new", (req, res, next) => {
+    console.log("POST /api/v1/order/new HIT");
+    next();
+}, isAuthenticated, placeNewOrder);
 router.post("/new", isAuthenticated, placeNewOrder);
 router.get("/:orderId", isAuthenticated, fetchSingleOrder);
 router.get("/orders/me", isAuthenticated, fetchMyOrders);

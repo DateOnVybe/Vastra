@@ -5,7 +5,7 @@ const database = new Client({
   user: "postgres",
   host: "localhost",
   database: "postgres",
-  password: "AshXAnonymous77",
+  password: "ayush",
   port: 5432,
 });
 

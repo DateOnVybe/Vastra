@@ -12,6 +12,7 @@ import orderRouter from "./router/orderRoutes.js";
 import Stripe from "stripe";
 import database from "./database/db.js";
 import passport from "./config/passport.js";
+import shippingRouter from "./router/shippingRoutes.js";
 import paymentRouter from "./router/paymentRoutes.js";
 
 console.log("GOOGLE_CLIENT_ID:", process.env.GOOGLE_CLIENT_ID);
@@ -115,6 +116,7 @@ app.use("/api/v1/product", productRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/order", orderRouter);
 app.use("/api/v1/payment", paymentRouter);
+app.use("/api/v1/shipping", shippingRouter);
 
 
 createTables();

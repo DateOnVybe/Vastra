@@ -5,6 +5,7 @@ import { createPaymentsTable } from "../models/paymentsTable.js";
 import { createProductReviewsTable } from "../models/productReviewsTable.js";
 import { createProductsTable } from "../models/productTable.js";
 import { createShippingInfoTable } from "../models/shippinginfoTable.js";
+import {shippingMigrationTable} from "../models/shippingMigrationTable.js";
 
 export const createTables = async () => {
   try {
@@ -14,6 +15,7 @@ export const createTables = async () => {
     await createOrdersTable();
     await createOrderItemTable();
     await createShippingInfoTable();
+    await shippingMigrationTable();
     await createPaymentsTable();
     console.log("All Tables Created Successfully.");
   } catch (error) {

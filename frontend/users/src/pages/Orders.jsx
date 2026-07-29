@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Filter, Package, Truck, CheckCircle, XCircle, ClipboardList } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, Link } from "react-router-dom";
- import { fetchMyOrders } from "../store/slices/orderSlice";
+import { useNavigate, Link, Navigate } from "react-router-dom";
+import { fetchMyOrders } from "../store/slices/orderSlice";
 
 const STATUS_OPTIONS = ["all", "placed", "confirmed", "shipped", "delivered", "cancelled"];
 
@@ -10,7 +10,11 @@ const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 const formatDate = (iso) => {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" });
+  return new Date(iso).toLocaleDateString("en-IN", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 };
 
 const getStatusIcon = (status) => {
@@ -30,7 +34,6 @@ const getStatusIcon = (status) => {
   }
 };
 
-
 const STATUS_STYLES = {
   placed: "bg-[#8C8577]/10 text-[#5B564E]",
   confirmed: "bg-[#D4AF37]/15 text-[#8A6D1F]",
@@ -40,16 +43,23 @@ const STATUS_STYLES = {
 };
 
 const Orders = () => {
+  // --- Hooks: always called, in the same order, every render ---
   const [statusFilter, setStatusFilter] = useState("all");
-  const { myOrders, loading } = useSelector((state) => state.order);
+  const { myOrders, fetchingOrders } = useSelector((state) => state.order);
+  const { authUser } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const {authUser}=useSelector(state=>state.auth)
-  if(!authUser) return navigate("/products")
 
   useEffect(() => {
-    dispatch(fetchMyOrders());
-  }, [dispatch]);
+    if (authUser) {
+      dispatch(fetchMyOrders());
+    }
+  }, [dispatch, authUser]);
+
+  // --- Guard renders, doesn't return-navigate ---
+  if (!authUser) {
+    return <Navigate to="/products" replace />;
+  }
 
   const orders = myOrders || [];
   const filteredOrders = orders.filter(
@@ -90,7 +100,7 @@ const Orders = () => {
         </div>
 
         {/* Orders list */}
-        {loading ? (
+        {fetchingOrders ? (
           <div className="text-center py-20 text-sm text-[#8C8577]">Loading your orders…</div>
         ) : filteredOrders.length === 0 ? (
           <div className="bg-white border border-[#EFE8DA] rounded-2xl p-16 flex flex-col items-center text-center">
