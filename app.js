@@ -35,7 +35,7 @@ config({ path: "./config/config.env" });
 app.use(passport.initialize());
 app.use(
   cors({
-    origin: ["http://localhost:5173","http://localhost:5174"],
+    origin: ["http://localhost:5173", "http://localhost:5174", "https://vastramaya.co.in", "https://www.vastramaya.co.in",],
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -58,7 +58,7 @@ app.use(
 //       return res.status(400).send(`Webhook Error: ${error.message || error}`);
 //     }
 
-    // Handling the Event
+// Handling the Event
 
 //     if (event.type === "payment_intent.succeeded") {
 //       const paymentIntent_client_secret = event.data.object.client_secret;
