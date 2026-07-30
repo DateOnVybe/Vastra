@@ -14,6 +14,7 @@ import database from "./database/db.js";
 import passport from "./config/passport.js";
 import shippingRouter from "./router/shippingRoutes.js";
 import paymentRouter from "./router/paymentRoutes.js";
+import whatsappRouter from "./router/whatsappRouter.js";
 
 console.log("GOOGLE_CLIENT_ID:", process.env.GOOGLE_CLIENT_ID);
 console.log("GOOGLE_CLIENT_SECRET:", process.env.GOOGLE_CLIENT_SECRET);
@@ -117,6 +118,7 @@ app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/order", orderRouter);
 app.use("/api/v1/payment", paymentRouter);
 app.use("/api/v1/shipping", shippingRouter);
+app.use("/api/v1/whatsapp", whatsappRouter);
 
 
 createTables();
