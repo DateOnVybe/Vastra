@@ -35,7 +35,7 @@ config({ path: "./config/config.env" });
 app.use(passport.initialize());
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:5174", "https://vastramaya.co.in", "https://www.vastramaya.co.in",],
+    origin: ["info.", "http://localhost:5174", "https://vastramaya.co.in", "https://www.vastramaya.co.in",],
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
