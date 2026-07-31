@@ -99,7 +99,6 @@ const App = () => {
 
           <Routes>
             <Route path="/" element={<Index />} />
-            {/* <Route path="/password/reset/:token" element={<Index />} /> */}
             <Route path="/products" element={<Products />} />
             <Route path="/product/:id" element={<ProductDetail />} />
             <Route path="/cart" element={<Cart />} />
@@ -112,13 +111,12 @@ const App = () => {
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsConditions />} />
-            <Route path="*" element={<NotFound />} />
             <Route path="/order-success/:orderId" element={<OrderSuccess />} />
             <Route path="/order-failed/:orderId" element={<OrderFailed />} />
-            <Route path="/payment-instructions" element={<PaymentInstructions/>} />
+            <Route path="/payment-instructions" element={<PaymentInstructions />} />
             <Route path="/password/reset/:token" element={<ResetPasswordPage />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
-
           <Footer />
         </div>
 

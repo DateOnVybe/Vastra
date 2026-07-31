@@ -35,10 +35,17 @@ const Payment = () => {
   });
 
   const items = cart || [];
-  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const shippingCharge = total > 1999 ? 0 : 99;
-  const tax = total * 0.18;
-  const totalWithTax = total + tax + shippingCharge;
+
+const total = items.reduce(
+  (sum, item) => sum + item.product.price * item.quantity,
+  0
+);
+
+// const shippingCharge = total >= 2499 ? 0 : 99; // Enable later
+const tax = total * 0.05;
+
+// const totalWithTax = total + tax + shippingCharge;
+const totalWithTax = total + tax;
 
   // --- Guards render, not return-navigate ---
   if (!authUser) {
