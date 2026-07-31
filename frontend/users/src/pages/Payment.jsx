@@ -318,7 +318,7 @@ const Payment = () => {
                 <span>{money(total)}</span>
               </div>
               <div className="flex justify-between text-[#5B564E]">
-                <span>Tax (18%)</span>
+                <span>Tax (5%)</span>
                 <span>{money(tax)}</span>
               </div>
               <div className="flex justify-between text-[#5B564E]">
