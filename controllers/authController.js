@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import { sendToken } from "../utils/jwtToken.js";
 import { generateResetPasswordToken } from "../utils/generateResetPasswordToken.js";
 import { generateEmailTemplate } from "../utils/generateForgotPasswordEmailTemplate.js";
-import { sendEmail } from "../utils/sendEmail.js";
+import sendEmail from "../utils/sendEmail.js"; // ✅ default import, no curly braces
 import crypto from "crypto";
 import { v2 as cloudinary } from "cloudinary";
 
