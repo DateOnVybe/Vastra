@@ -5,7 +5,7 @@ import bcrypt from "bcrypt";
 import { sendToken } from "../utils/jwtToken.js";
 import { generateResetPasswordToken } from "../utils/generateResetPasswordToken.js";
 import { generateEmailTemplate } from "../utils/generateForgotPasswordEmailTemplate.js";
-import sendEmail from "../utils/sendEmail.js"; // ✅ default import, no curly braces
+import sendEmail from "../utils/sendEmail.js";
 import crypto from "crypto";
 import { v2 as cloudinary } from "cloudinary";
 
@@ -79,7 +79,7 @@ export const logout = catchAsyncErrors(async (req, res, next) => {
 });
 
 export const forgotPassword = catchAsyncErrors(async (req, res, next) => {
-    console.log("Body:", req.body);
+  console.log("Body:", req.body);
   console.log("Email:", req.body.email);
   const { email } = req.body;
   const { frontendUrl } = req.query;
@@ -105,16 +105,16 @@ export const forgotPassword = catchAsyncErrors(async (req, res, next) => {
 
   try {
     await sendEmail({
-      email: user.email,
+      to: user.email,
       subject: "Ecommerce Password Recovery",
-      message,
+      html: message,
     });
     res.status(200).json({
       success: true,
       message: `Email sent to ${user.email} successfully.`,
     });
   } catch (error) {
-      console.error(error);
+    console.error(error);
     await database.query(
       `UPDATE users SET reset_password_token = NULL, reset_password_expire = NULL WHERE email = $1`,
       [email]
@@ -160,7 +160,7 @@ export const resetPassword = catchAsyncErrors(async (req, res, next) => {
 
 export const updatePassword = catchAsyncErrors(async (req, res, next) => {
   const { currentPassword, newPassword, confirmNewPassword } = req.body;
-  console.log(currentPassword, newPassword, confirmNewPassword)
+  console.log(currentPassword, newPassword, confirmNewPassword);
   if (!currentPassword || !newPassword || !confirmNewPassword) {
     return next(new ErrorHandler("Please provide all required fields.", 400));
   }
