@@ -14,7 +14,7 @@ const RefundPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <ShieldCheck className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Our Commitment
             </h2>
           </div>
@@ -31,7 +31,7 @@ const RefundPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <RotateCcw className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Return Eligibility
             </h2>
           </div>
@@ -60,7 +60,7 @@ const RefundPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <AlertTriangle className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Non-Returnable Items
             </h2>
           </div>
@@ -77,7 +77,7 @@ const RefundPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <PackageCheck className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Damaged or Incorrect Products
             </h2>
           </div>
@@ -92,7 +92,7 @@ const RefundPolicy = () => {
 
         {/* Refunds */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+         <h2 className="text-2xl font-semibold text-black">
             Refund Process
           </h2>
 
@@ -116,7 +116,7 @@ const RefundPolicy = () => {
 
         {/* Cancellation */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold text-black">
             Order Cancellation
           </h2>
 
@@ -129,7 +129,7 @@ const RefundPolicy = () => {
 
         {/* Contact */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold text-black">
             Need Assistance?
           </h2>
 

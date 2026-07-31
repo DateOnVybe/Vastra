@@ -5,7 +5,7 @@ import {
   MapPinned,
   ShieldCheck,
 } from "lucide-react";
-import {PolicyLayout} from "../components/common/PolicyLayout";
+import { PolicyLayout } from "../components/common/PolicyLayout";
 
 const ShippingPolicy = () => {
   return (
@@ -20,7 +20,7 @@ const ShippingPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <Package className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Order Processing
             </h2>
           </div>
@@ -37,7 +37,7 @@ const ShippingPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <Truck className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Shipping & Delivery
             </h2>
           </div>
@@ -54,7 +54,7 @@ const ShippingPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <MapPinned className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Shipping Charges
             </h2>
           </div>
@@ -81,7 +81,7 @@ const ShippingPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <Clock3 className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Order Tracking
             </h2>
           </div>
@@ -98,7 +98,7 @@ const ShippingPolicy = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <ShieldCheck className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Delivery Delays
             </h2>
           </div>
@@ -114,7 +114,7 @@ const ShippingPolicy = () => {
 
         {/* Failed Delivery */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-black">
             Failed Delivery Attempts
           </h2>
 
@@ -128,7 +128,7 @@ const ShippingPolicy = () => {
 
         {/* Address */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-black">
             Shipping Address
           </h2>
 
@@ -142,7 +142,7 @@ const ShippingPolicy = () => {
 
         {/* Contact */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-black">
             Need Assistance?
           </h2>
 

@@ -7,14 +7,14 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-import {PolicyLayout} from "../components/common/PolicyLayout";
+import { PolicyLayout } from "../components/common/PolicyLayout";
 
 const TermsConditions = () => {
   return (
     <PolicyLayout
       title="Terms & Conditions"
       subtitle="Please read these terms carefully before using our website or placing an order."
-      updated="22 July 2026"
+      lastUpdated="22 July 2026"
     >
       <div className="space-y-10">
 
@@ -22,7 +22,7 @@ const TermsConditions = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <FileText className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Acceptance of Terms
             </h2>
           </div>
@@ -39,7 +39,7 @@ const TermsConditions = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <ShoppingBag className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Products & Availability
             </h2>
           </div>
@@ -66,7 +66,7 @@ const TermsConditions = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <CreditCard className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Pricing & Payments
             </h2>
           </div>
@@ -91,7 +91,7 @@ const TermsConditions = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <ShieldCheck className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               User Responsibilities
             </h2>
           </div>
@@ -108,7 +108,7 @@ const TermsConditions = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <Copyright className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Intellectual Property
             </h2>
           </div>
@@ -126,7 +126,7 @@ const TermsConditions = () => {
         <section>
           <div className="flex items-center gap-3 mb-4">
             <AlertCircle className="w-6 h-6 text-[#7b1e3a]" />
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-2xl font-semibold text-black">
               Limitation of Liability
             </h2>
           </div>
@@ -141,7 +141,7 @@ const TermsConditions = () => {
 
         {/* Orders */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-black">
             Order Acceptance
           </h2>
 
@@ -156,7 +156,7 @@ const TermsConditions = () => {
 
         {/* Privacy */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-black">
             Privacy
           </h2>
 
@@ -169,7 +169,7 @@ const TermsConditions = () => {
 
         {/* Governing Law */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-black">
             Governing Law
           </h2>
 
@@ -183,7 +183,7 @@ const TermsConditions = () => {
 
         {/* Changes */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-black">
             Changes to These Terms
           </h2>
 
@@ -196,13 +196,13 @@ const TermsConditions = () => {
 
         {/* Contact */}
         <section>
-          <h2 className="text-2xl font-semibold mb-4">
+          <h2 className="text-2xl font-semibold mb-4 text-black">
             Contact Us
           </h2>
 
           <p className="text-gray-700 leading-8">
             If you have any questions regarding these Terms & Conditions, please
-            contact us at{" "}
+            contact us at {" "}
             <a
               href="mailto:support@vastramaya.com"
               className="text-[#7b1e3a] underline hover:text-[#b8860b]"
