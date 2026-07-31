@@ -25,7 +25,7 @@ const baseCare = [
 export const products =[
   {
     id: "p1", slug: "royal-maroon-banarasi", name: "Royal Maroon Banarasi",
-    category: "Banarasi Silk", categorySlug: "banarasi", fabric: "Pure Silk",
+    category: "Banarasi Sarees", categorySlug: "banarasi", fabric: "Pure Silk",
     colors: [{ name: "Maroon", hex: "#7B1E3A" }, { name: "Wine", hex: "#5c1830" }],
     occasions: ["Wedding", "Festival"], price: 18990, compareAtPrice: 24990,
     rating: 4.8, reviewCount: 128, images: [p1, p8, p6],
@@ -34,7 +34,7 @@ export const products =[
   },
   {
     id: "p2", slug: "blush-chiffon-poetry", name: "Blush Chiffon Poetry",
-    category: "Chiffon", categorySlug: "chiffon", fabric: "Pure Chiffon",
+    category: "Kashmiri Silk Sarees", categorySlug: "chiffon", fabric: "Pure Chiffon",
     colors: [{ name: "Blush", hex: "#f4c7cf" }, { name: "Ivory", hex: "#f5efe6" }],
     occasions: ["Party", "Cocktail"], price: 8490,
     rating: 4.6, reviewCount: 74, images: [p2, p4, p7],
@@ -43,7 +43,7 @@ export const products =[
   },
   {
     id: "p3", slug: "sapphire-kanjivaram", name: "Sapphire Kanjivaram",
-    category: "Kanjivaram", categorySlug: "kanjivaram", fabric: "Kanjivaram Silk",
+    category: "Cotton Sarees", categorySlug: "kanjivaram", fabric: "Kanjivaram Silk",
     colors: [{ name: "Sapphire", hex: "#1e3a8a" }, { name: "Royal Blue", hex: "#2a4bad" }],
     occasions: ["Wedding", "Reception"], price: 22490, compareAtPrice: 28990,
     rating: 4.9, reviewCount: 96, images: [p3, p5, p1],
@@ -52,7 +52,7 @@ export const products =[
   },
   {
     id: "p4", slug: "ivory-organza-bloom", name: "Ivory Organza Bloom",
-    category: "Organza", categorySlug: "organza", fabric: "Silk Organza",
+    category: "Fancy Sarees", categorySlug: "organza", fabric: "Silk Organza",
     colors: [{ name: "Ivory", hex: "#f5efe6" }, { name: "Champagne", hex: "#e6d5a8" }],
     occasions: ["Day event", "Brunch"], price: 11290,
     rating: 4.5, reviewCount: 42, images: [p4, p2, p7],
@@ -61,7 +61,7 @@ export const products =[
   },
   {
     id: "p5", slug: "emerald-heritage-silk", name: "Emerald Heritage Silk",
-    category: "Kanjivaram", categorySlug: "kanjivaram", fabric: "Pure Silk",
+    category: "Tussar Sarees", categorySlug: "kanjivaram", fabric: "Pure Silk",
     colors: [{ name: "Emerald", hex: "#0f5c3a" }, { name: "Forest", hex: "#0a3e28" }],
     occasions: ["Festival", "Puja"], price: 16590, compareAtPrice: 19990,
     rating: 4.7, reviewCount: 61, images: [p5, p3, p8],
@@ -70,7 +70,7 @@ export const products =[
   },
   {
     id: "p6", slug: "midnight-chanderi", name: "Midnight Chanderi",
-    category: "Chanderi", categorySlug: "chanderi", fabric: "Chanderi Silk",
+    category: "Modal Silk Sarees", categorySlug: "chanderi", fabric: "Chanderi Silk",
     colors: [{ name: "Black", hex: "#111111" }, { name: "Onyx", hex: "#1e1e1e" }],
     occasions: ["Cocktail", "Evening"], price: 9990,
     rating: 4.6, reviewCount: 58, images: [p6, p1, p4],
@@ -79,7 +79,7 @@ export const products =[
   },
   {
     id: "p7", slug: "peach-sequin-drape", name: "Peach Sequin Drape",
-    category: "Georgette", categorySlug: "chiffon", fabric: "Georgette",
+    category: "Rico Sarees", categorySlug: "chiffon", fabric: "Georgette",
     colors: [{ name: "Peach", hex: "#f6c9a8" }, { name: "Rose", hex: "#e8a89a" }],
     occasions: ["Party", "Sangeet"], price: 7490,
     rating: 4.4, reviewCount: 39, images: [p7, p2, p4],
@@ -88,7 +88,7 @@ export const products =[
   },
   {
     id: "p8", slug: "burgundy-velvet-heirloom", name: "Burgundy Velvet Heirloom",
-    category: "Velvet", categorySlug: "velvet", fabric: "Silk Velvet",
+    category: "Krafty Silk Sarees", categorySlug: "velvet", fabric: "Silk Velvet",
     colors: [{ name: "Burgundy", hex: "#5c1830" }, { name: "Crimson", hex: "#7a1c2f" }],
     occasions: ["Wedding", "Reception"], price: 26990, compareAtPrice: 32990,
     rating: 4.9, reviewCount: 71, images: [p8, p1, p6],
