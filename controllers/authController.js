@@ -79,10 +79,7 @@ export const logout = catchAsyncErrors(async (req, res, next) => {
 });
 
 export const forgotPassword = catchAsyncErrors(async (req, res, next) => {
-  console.log("Body:", req.body);
-  console.log("Email:", req.body.email);
   const { email } = req.body;
-  const { frontendUrl } = req.query;
   let userResult = await database.query(
     `SELECT * FROM users WHERE email = $1`,
     [email]
@@ -99,7 +96,8 @@ export const forgotPassword = catchAsyncErrors(async (req, res, next) => {
     [hashedToken, resetPasswordExpireTime / 1000, email]
   );
 
-  const resetPasswordUrl = `${frontendUrl}/password/reset/${resetToken}`;
+  // Hardcoded — always points to YOUR real site, never trusts client input
+  const resetPasswordUrl = `${process.env.MAIN_FRONTEND_URL}/password/reset/${resetToken}`;
 
   const message = generateEmailTemplate(resetPasswordUrl);
 

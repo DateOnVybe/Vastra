@@ -63,10 +63,7 @@ export const forgotPassword = createAsyncThunk(
   "auth/password/forgot",
   async ({ email }, thunkAPI) => {
     try {
-      const res = await axiosInstance.post(
-        `/auth/password/forgot?frontendUrl=${encodeURIComponent(window.location.origin)}`,
-        { email }
-      );
+      const res = await axiosInstance.post("/auth/password/forgot", { email });
       toast.success(res.data.message);
       return null;
     } catch (err) {

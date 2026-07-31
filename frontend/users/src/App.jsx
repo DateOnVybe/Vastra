@@ -35,6 +35,7 @@ import TermsConditions from "./pages/TermsCondition";
 import OrderSuccess from "./pages/Ordersuccess";
 import OrderFailed from "./pages/Orderfailed";
 import PaymentInstructions from "./pages/PaymentInstruction";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 
 const App = () => {
@@ -115,6 +116,7 @@ const App = () => {
             <Route path="/order-success/:orderId" element={<OrderSuccess />} />
             <Route path="/order-failed/:orderId" element={<OrderFailed />} />
             <Route path="/payment-instructions" element={<PaymentInstructions/>} />
+            <Route path="/password/reset/:token" element={<ResetPasswordPage />} />
           </Routes>
 
           <Footer />
