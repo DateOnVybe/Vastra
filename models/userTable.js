@@ -24,6 +24,8 @@ export async function createUserTable() {
 
       ALTER TABLE users
       ALTER COLUMN password DROP NOT NULL;
+      ALTER TABLE users ADD COLUMN reset_password_token VARCHAR(255);
+      ALTER TABLE users ADD COLUMN reset_password_expire TIMESTAMP;
     `;
 
     await database.query(query);

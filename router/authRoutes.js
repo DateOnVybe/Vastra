@@ -24,6 +24,7 @@ router.put("/password/reset/:token", resetPassword);
 router.put("/password/update", isAuthenticated, updatePassword);
 router.put("/profile/update", isAuthenticated, updateProfile);
 
+
 router.get("/google", (req, res, next) => {
   // stash the frontend path to return to, in the OAuth `state` param
   const state = req.query.redirect || "/";
