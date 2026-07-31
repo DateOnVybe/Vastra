@@ -54,14 +54,14 @@ router.get(
 
     res.cookie("token", token, {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: true,
+      sameSite: "None",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
-
     console.log("Cookie Set");
 
-    res.redirect(process.env.FRONTEND_URL);
+    const redirectPath = req.query.state || "/";
+    res.redirect(`${process.env.FRONTEND_URL}${redirectPath}`);
   }
 );
 export default router;
