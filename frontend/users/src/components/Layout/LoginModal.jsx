@@ -13,7 +13,7 @@ const inputClasses =
 const iconClasses = "absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A79E8E]";
 
 // Wherever your Express server actually runs — swap for an env var in production
-const API_BASE_URL = "http://localhost:5000";
+const API_BASE_URL = "https://vastrabackend.onrender.com";
 
 const GoogleIcon = () => (
   <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

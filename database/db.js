@@ -2,10 +2,10 @@ import pkg from "pg";
 const { Client } = pkg;
 
 const database = new Client({
-  user: "postgres",
-  host: "localhost",
+  user: "postgres.vtexbdqyvjqwhjpabejv",
+  host: "aws-1-ap-south-1.pooler.supabase.com",
   database: "postgres",
-  password: "ayush",
+  password: "AshXAnonymous77",
   port: 5432,
 });
 

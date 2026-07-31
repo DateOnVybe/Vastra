@@ -4,7 +4,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, Check } from "lucide-react";
 import { toast } from "react-toastify";
 import PaymentForm from "../components/PaymentForm";
-import { placeOrder, verifyRazorpayPayment,markPaymentFailed } from "../store/slices/orderSlice";
+// import { placeOrder, verifyRazorpayPayment, markPaymentFailed } from "../store/slices/orderSlice";
+import { placeOrder } from "../store/slices/orderSlice";
+// import { sendWhatsAppOrder } from "../api/whatsapp";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -71,6 +73,9 @@ const Payment = () => {
       })
     );
 
+
+
+
     if (!placeOrder.fulfilled.match(resultAction)) return;
 
     const { razorpayOrder, key } = resultAction.payload;
@@ -110,7 +115,7 @@ const Payment = () => {
           const order = verifyResult.payload?.order;
           navigate(order?.id ? `/order-success/${order.id}` : "/order-success");
         } else {
-         navigate(`/order-failed/${order.id}`);
+          navigate(`/order-failed/${order.id}`);
         }
       },
       prefill: {
@@ -131,11 +136,21 @@ const Payment = () => {
     };
 
     const rzp = new window.Razorpay(options);
- rzp.on("payment.failed", function (response) {
-    dispatch(markPaymentFailed({ orderId: order.id, reason: response.error?.description }));
-    navigate(`/order-failed/${order.id}`);
-  });
+    rzp.on("payment.failed", function (response) {
+      dispatch(markPaymentFailed({ orderId: order.id, reason: response.error?.description }));
+      navigate(`/order-failed/${order.id}`);
+    });
     rzp.open();
+  };
+
+  const handleWhatsAppOrder = () => {
+    navigate("/payment-instructions", {
+      state: {
+        amount: totalWithTax,
+        shipping: shippingDetails,
+        items,
+      },
+    });
   };
 
   return (
@@ -166,16 +181,14 @@ const Payment = () => {
           ].map((s, i) => (
             <div key={s.n} className="flex items-center gap-3">
               <div
-                className={`flex items-center gap-2 text-sm font-medium ${
-                  step >= s.n ? "text-[#8B1E3F]" : "text-[#A79E8E]"
-                }`}
+                className={`flex items-center gap-2 text-sm font-medium ${step >= s.n ? "text-[#8B1E3F]" : "text-[#A79E8E]"
+                  }`}
               >
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-xs
-                    ${
-                      step > s.n
-                        ? "bg-[#8B1E3F] text-white"
-                        : step === s.n
+                    ${step > s.n
+                      ? "bg-[#8B1E3F] text-white"
+                      : step === s.n
                         ? "border-2 border-[#8B1E3F]"
                         : "border border-[#E7DFD1]"
                     }`}
@@ -268,6 +281,7 @@ const Payment = () => {
                 >
                   Continue to Payment
                 </button>
+
               </form>
             )}
 
@@ -277,6 +291,7 @@ const Payment = () => {
                 <PaymentForm
                   amount={totalWithTax}
                   onPlaceOrder={handlePlaceOrder}
+                  onWhatsAppOrder={handleWhatsAppOrder}
                   isPlacing={placingOrder}
                 />
               </div>

@@ -14,6 +14,7 @@ import database from "./database/db.js";
 import passport from "./config/passport.js";
 import shippingRouter from "./router/shippingRoutes.js";
 import paymentRouter from "./router/paymentRoutes.js";
+import whatsappRouter from "./router/whatsappRouter.js";
 
 console.log("GOOGLE_CLIENT_ID:", process.env.GOOGLE_CLIENT_ID);
 console.log("GOOGLE_CLIENT_SECRET:", process.env.GOOGLE_CLIENT_SECRET);
@@ -34,7 +35,7 @@ config({ path: "./config/config.env" });
 app.use(passport.initialize());
 app.use(
   cors({
-    origin: ["http://localhost:5173","http://localhost:5174"],
+    origin: [ "http://localhost:5174", "https://vastramaya.co.in", "https://www.vastramaya.co.in",],
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -57,7 +58,7 @@ app.use(
 //       return res.status(400).send(`Webhook Error: ${error.message || error}`);
 //     }
 
-    // Handling the Event
+// Handling the Event
 
 //     if (event.type === "payment_intent.succeeded") {
 //       const paymentIntent_client_secret = event.data.object.client_secret;
@@ -103,6 +104,9 @@ app.use(
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.get("/", (req, res) => {
+  res.send("✅ Vastramaya Backend is Running Successfully");
+});
 
 app.use(
   fileUpload({
@@ -117,6 +121,7 @@ app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/order", orderRouter);
 app.use("/api/v1/payment", paymentRouter);
 app.use("/api/v1/shipping", shippingRouter);
+app.use("/api/v1/whatsapp", whatsappRouter);
 
 
 createTables();
