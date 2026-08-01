@@ -22,7 +22,7 @@ const PaymentInstructions = () => {
   // ===========================
 
   const WHATSAPP_NUMBER = "919277137837";
-  const UPI_ID = "vastramaya@ibl";
+  const UPI_ID = "QR918660610204-0210@unionbankofindia";
 
   // ===========================
 
@@ -132,7 +132,7 @@ const PaymentInstructions = () => {
             <input
               readOnly
               value={UPI_ID}
-              className="flex-1 border rounded-l-lg px-4 py-3 bg-gray-50"
+              className="flex-1 border rounded-l-lg px-4 py-3 bg-gray-50 text-black"
             />
 
             <button

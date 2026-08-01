@@ -122,18 +122,20 @@ const CreateProductModal = () => {
 
             <div>
               <label className={labelClasses}>Category</label>
-              <select
+              <input
+                type="text"
                 required
+                list="category-options"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                placeholder="e.g. Silk Sarees"
                 className={inputClasses}
-              >
+              />
+              <datalist id="category-options">
                 {CATEGORY_OPTIONS.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
+                  <option key={cat} value={cat} />
                 ))}
-              </select>
+              </datalist>
             </div>
 
             <div>
