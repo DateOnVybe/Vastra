@@ -65,7 +65,7 @@ const CategoryGrid = () => {
           {categories.map((category) => (
             <Link
               key={category.slug}
-              to={"/products"}
+              to={`/products?category=${encodeURIComponent(category.name)}`}
               className="group relative overflow-hidden rounded-2xl aspect-[3/4] block"
             >
               <img

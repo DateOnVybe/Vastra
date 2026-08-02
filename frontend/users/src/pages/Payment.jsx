@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, Check } from "lucide-react";
 import { toast } from "react-toastify";
 import PaymentForm from "../components/PaymentForm";
 // import { placeOrder, verifyRazorpayPayment, markPaymentFailed } from "../store/slices/orderSlice";
 import { placeOrder } from "../store/slices/orderSlice";
+import { toggleAuthPopup } from "../store/slices/popupSlice";
 // import { sendWhatsAppOrder } from "../api/whatsapp";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
@@ -40,14 +41,23 @@ const Payment = () => {
   const tax = total * 0.05;
   const totalWithTax = total + tax + shippingCharge;
 
-  // --- Guards render, not return-navigate ---
+  // If the user isn't logged in, send them back to the cart and open the
+  // login popup instead of navigating to a non-existent /login route.
+  useEffect(() => {
   if (!authUser) {
-    return <Navigate to="/login" replace />;
+    dispatch(toggleAuthPopup());
+    navigate("/cart", { replace: true });
   }
+}, [authUser, dispatch, navigate]);
 
-  if (!items.length) {
-    return <Navigate to="/cart" replace />;
-  }
+if (!authUser) {
+  return null;
+}
+
+if (!items.length) {
+  navigate("/cart", { replace: true });
+  return null;
+}
 
   const handleShippingChange = (e) => {
     setShippingDetails({ ...shippingDetails, [e.target.name]: e.target.value });
@@ -72,9 +82,6 @@ const Payment = () => {
         paymentMethod: "razorpay",
       })
     );
-
-
-
 
     if (!placeOrder.fulfilled.match(resultAction)) return;
 

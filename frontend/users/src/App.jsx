@@ -16,6 +16,7 @@ import ProfilePanel from "./components/Layout/ProfilePanel";
 import LoginModal from "./components/Layout/LoginModal";
 import Footer from "./components/Layout/Footer";
 import { IntroAnimation } from "./components/Layout/IntroAnimation";
+import ScrollToTop from "./components/ScrollToTop";
 
 // Pages
 import Index from "./pages/Home";
@@ -96,6 +97,7 @@ const App = () => {
           <CartSidebar />
           <ProfilePanel />
           <LoginModal />
+          <ScrollToTop />
 
           <Routes>
             <Route path="/" element={<Index />} />

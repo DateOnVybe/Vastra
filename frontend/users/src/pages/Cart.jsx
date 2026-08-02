@@ -3,6 +3,7 @@ import { Plus, Minus, Trash2, ArrowRight, ShoppingBag } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { updateCartQuantity, removeFromCart } from "../store/slices/cartSlice";
+import { toggleAuthPopup } from "../store/slices/popupSlice";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
@@ -30,6 +31,14 @@ const Cart = () => {
   const handleRemove = (productId) => {
     setRemovingId(productId);
     dispatch(removeFromCart(productId));
+  };
+
+  const handleCheckout = () => {
+    if (authUser) {
+      navigate("/payment");
+    } else {
+      dispatch(toggleAuthPopup());
+    }
   };
 
   const items = cart || [];
@@ -83,7 +92,7 @@ const Cart = () => {
           <div className="space-y-4">
             {items.map((item) => (
               <div
-                
+                key={item.product.id}
                 className="flex gap-4 bg-white border border-[#EFE8DA] rounded-2xl p-4 md:p-5"
               >
                 <Link to={`/product/${item.product.slug || item.product.id}`} className="shrink-0">
@@ -170,7 +179,7 @@ const Cart = () => {
             </div>
 
             <button
-              onClick={() => navigate(authUser ? "/payment" : "/login")}
+              onClick={handleCheckout}
               className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#8B1E3F] text-white
                 text-sm font-medium py-3.5 mt-6 hover:bg-[#6E1731] transition-colors"
             >

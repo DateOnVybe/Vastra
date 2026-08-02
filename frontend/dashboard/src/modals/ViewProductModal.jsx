@@ -160,4 +160,4 @@ export const ViewProductModal = ({ selectedProduct }) => {
       </div>
     </div>
   );
-};s
+};
