@@ -94,9 +94,9 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
     const discount_amount = Math.round(total_price * discount_rate * 100) / 100;
     const discounted_subtotal = total_price - discount_amount;
     const tax_price = Math.round(discounted_subtotal * tax_rate * 100) / 100;
-    const shipping_price = total_price >= 50 ? 0 : 2;
+    const shipping_price = 99;
 
-    total_price = Math.round(discounted_subtotal + tax_price + shipping_price);
+    total_price = Math.round((discounted_subtotal + tax_price + shipping_price) * 100) / 100;
 
     console.log("TOTAL:", total_price);
 
