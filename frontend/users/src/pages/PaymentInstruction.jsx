@@ -110,8 +110,11 @@ const PaymentInstructions = () => {
     );
 
     if (placeOrder.fulfilled.match(resultAction)) {
-      const order = resultAction.payload?.order;
-      navigate(order?.id ? `/order-success/${order.id}` : "/order-success");
+      // FIX: the backend response returns `orderId` directly, not a
+      // nested `order.id` — that mismatch was why navigate() always
+      // fell back to the id-less "/order-success" path.
+      const orderId = resultAction.payload?.orderId;
+      navigate(orderId ? `/order-success/${orderId}` : "/order-success");
     }
     // If it failed, placeOrder's own rejected-case toast already told the
     // user; we just don't navigate away, so they stay on this page.

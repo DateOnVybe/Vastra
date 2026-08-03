@@ -16,17 +16,21 @@ const ZARI_PATTERN =
      </svg>`
   );
 
-const STATUS_OPTIONS = ["placed", "confirmed", "shipped", "delivered", "cancelled"];
+// FIX: these now match the CHECK constraint on orders.order_status exactly
+// ('Processing','Shipped','Delivered','Cancelled') — the old lowercase
+// values ('placed','confirmed', etc.) don't exist in your DB, so selecting
+// them here would never correctly reflect or update the real status.
+const STATUS_OPTIONS = ["Processing", "Shipped", "Delivered", "Cancelled"];
 
 const STATUS_STYLES = {
-  placed: "bg-[#8C8577]/10 text-[#5B564E]",
-  confirmed: "bg-[#D4AF37]/15 text-[#8A6D1F]",
-  shipped: "bg-[#3E6B8A]/10 text-[#3E6B8A]",
-  delivered: "bg-[#3E7A4E]/10 text-[#3E7A4E]",
-  cancelled: "bg-[#8B1E3F]/10 text-[#8B1E3F]",
+  Processing: "bg-[#8C8577]/10 text-[#5B564E]",
+  Shipped: "bg-[#3E6B8A]/10 text-[#3E6B8A]",
+  Delivered: "bg-[#3E7A4E]/10 text-[#3E7A4E]",
+  Cancelled: "bg-[#8B1E3F]/10 text-[#8B1E3F]",
 };
 
-const money = (n) => `$${Number(n || 0).toFixed(2)}`;
+// FIX: your site is INR (₹) everywhere else — this was showing $.
+const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 const formatDate = (iso) => {
   if (!iso) return "—";
@@ -67,11 +71,12 @@ const Orders = () => {
     .filter((order) => {
       if (!search.trim()) return true;
       const q = search.toLowerCase();
+      // FIX: order.order_number and order.users don't exist on the backend
+      // response — search now matches on id and shipping name only, which
+      // are the fields actually returned.
       return (
         order.id?.toLowerCase().includes(q) ||
-        order.order_number?.toLowerCase().includes(q) ||
-        order.addresses?.full_name?.toLowerCase().includes(q) ||
-        order.users?.email?.toLowerCase().includes(q)
+        order.shipping_info?.full_name?.toLowerCase().includes(q)
       );
     });
 
@@ -173,12 +178,18 @@ const Orders = () => {
                       <span className="capitalize text-[#5B564E]">{order.order_status}</span>
                     </p>
                     <p className="text-[#2A2420]">
+                      <span className="font-semibold">Payment:</span>{" "}
+                      <span className="capitalize text-[#5B564E]">
+                        {order.payment_status} ({order.payment_method})
+                      </span>
+                    </p>
+                    <p className="text-[#2A2420]">
                       <span className="font-semibold">Placed At:</span>{" "}
                       <span className="text-[#5B564E]">{formatDate(order.created_at)}</span>
                     </p>
                     <p className="text-[#2A2420]">
                       <span className="font-semibold">Total Amount:</span>{" "}
-                      <span className="text-[#2A2420] font-medium">{money(order.total_amount)}</span>
+                      <span className="text-[#2A2420] font-medium">{money(order.total_price)}</span>
                     </p>
                   </div>
 
@@ -209,7 +220,7 @@ const Orders = () => {
                         setDeleteConfirm({
                           open: true,
                           id: order.id,
-                          orderNumber: order.order_number || order.id,
+                          orderNumber: order.id,
                         })
                       }
                       className="flex items-center gap-1.5 rounded-lg bg-[#8B1E3F] hover:bg-[#6E1731]
@@ -227,21 +238,20 @@ const Orders = () => {
                   <div className="text-sm space-y-0.5">
                     <p className="text-[#2A2420]">
                       <span className="font-semibold">Name:</span>{" "}
-                      <span className="text-[#5B564E]">{order.addresses?.full_name || "—"}</span>
+                      <span className="text-[#5B564E]">{order.shipping_info?.full_name || "—"}</span>
                     </p>
                     <p className="text-[#2A2420]">
                       <span className="font-semibold">Phone:</span>{" "}
-                      <span className="text-[#5B564E]">{order.addresses?.phone || "—"}</span>
+                      <span className="text-[#5B564E]">{order.shipping_info?.phone || "—"}</span>
                     </p>
                     <p className="text-[#2A2420]">
                       <span className="font-semibold">Address:</span>{" "}
                       <span className="text-[#5B564E]">
-                        {order.addresses
+                        {order.shipping_info
                           ? [
-                              order.addresses.address_line1,
-                              order.addresses.address_line2,
-                              order.addresses.city,
-                              `${order.addresses.state} (${order.addresses.pincode})`,
+                              order.shipping_info.address,
+                              order.shipping_info.city,
+                              `${order.shipping_info.state} (${order.shipping_info.pincode})`,
                             ]
                               .filter(Boolean)
                               .join(", ")
@@ -256,16 +266,16 @@ const Orders = () => {
                   <h4 className="text-sm font-semibold text-[#2A2420] mb-3">Ordered Items</h4>
                   <div className="space-y-3">
                     {(order.order_items || []).map((item) => (
-                      <div key={item.id} className="flex items-start gap-3">
-                        {item.image_url ? (
+                      <div key={item.order_item_id} className="flex items-start gap-3">
+                        {item.image ? (
                           <button
                             type="button"
-                            onClick={() => setPreviewImage(item.image_url)}
+                            onClick={() => setPreviewImage(item.image)}
                             className="shrink-0"
                           >
                             <img
-                              src={item.image_url}
-                              alt={item.product_name}
+                              src={item.image}
+                              alt={item.title}
                               className="w-12 h-12 rounded-lg object-cover border border-[#EFE8DA] hover:opacity-80 transition"
                             />
                           </button>
@@ -273,17 +283,7 @@ const Orders = () => {
                           <div className="w-12 h-12 rounded-lg bg-[#F5F1E8] border border-[#EFE8DA] shrink-0" />
                         )}
                         <div className="text-sm">
-                          <p className="text-[#2A2420] font-medium">
-                            {item.product_name}
-                            {(item.size || item.color) && (
-                              <span className="font-normal text-[#8C8577]">
-                                {" "}
-                                (
-                                {[item.color, item.size].filter(Boolean).join(", ")}
-                                )
-                              </span>
-                            )}
-                          </p>
+                          <p className="text-[#2A2420] font-medium">{item.title}</p>
                           <p className="text-[#5B564E]">
                             <span className="font-semibold">Qty:</span> {item.quantity} |{" "}
                             <span className="font-semibold">Price:</span> {money(item.price)} |{" "}
