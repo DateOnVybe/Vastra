@@ -86,13 +86,17 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
       );
     });
 
-    // FIX: tax_rate (0.18) is the percentage used for calculation, not the amount
-    // to store. The column should hold the actual rupee amount of tax charged.
-    const tax_rate = 0.18;
-    const tax_price = Math.round(total_price * tax_rate * 100) / 100;
+    // FIX: matches the checkout page's actual rates — 10% discount applied
+    // to the subtotal first, then 5% tax on the discounted amount.
+    const discount_rate = 0.10;
+    const tax_rate = 0.05;
+
+    const discount_amount = Math.round(total_price * discount_rate * 100) / 100;
+    const discounted_subtotal = total_price - discount_amount;
+    const tax_price = Math.round(discounted_subtotal * tax_rate * 100) / 100;
     const shipping_price = total_price >= 50 ? 0 : 2;
 
-    total_price = Math.round(total_price + tax_price + shipping_price);
+    total_price = Math.round(discounted_subtotal + tax_price + shipping_price);
 
     console.log("TOTAL:", total_price);
 
