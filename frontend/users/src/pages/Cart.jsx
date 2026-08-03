@@ -7,6 +7,8 @@ import { toggleAuthPopup } from "../store/slices/popupSlice";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
+const DISCOUNT_PERCENT = 10;
+
 const Cart = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -42,7 +44,9 @@ const Cart = () => {
   };
 
   const items = cart || [];
-  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const discountAmount = (subtotal * DISCOUNT_PERCENT) / 100;
+  const total = subtotal - discountAmount;
   const cartItemsCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const shipping = total > 1999 ? 0 : 99;
 
@@ -90,72 +94,82 @@ const Cart = () => {
         <div className="grid lg:grid-cols-[1fr_360px] gap-10">
           {/* Line items */}
           <div className="space-y-4">
-            {items.map((item) => (
-              <div
-                key={item.product.id}
-                className="flex gap-4 bg-white border border-[#EFE8DA] rounded-2xl p-4 md:p-5"
-              >
-                <Link to={`/product/${item.product.slug || item.product.id}`} className="shrink-0">
-                  <img
-                    src={item.product.images?.[0]?.url}
-                    alt={item.product.name}
-                    className="w-24 h-28 md:w-28 md:h-32 rounded-lg object-cover border border-[#EFE8DA]"
-                  />
-                </Link>
+            {items.map((item) => {
+              const originalPrice = item.product.discount_price || item.product.price;
+              const itemDiscountedPrice = originalPrice - (originalPrice * DISCOUNT_PERCENT) / 100;
 
-                <div className="flex-1 min-w-0 flex flex-col">
-                  <div className="flex items-start justify-between gap-2">
-                    <Link
-                      to={`/product/${item.product.slug || item.product.id}`}
-                      className="text-sm md:text-base font-medium text-[#2A2420] hover:text-[#8B1E3F] transition-colors"
-                    >
-                      {item.product.name}
-                    </Link>
-                    <button
-                      onClick={() => handleRemove(item.product.id)}
-                      aria-label="Remove item"
-                      className="text-[#A79E8E] hover:text-[#8B1E3F] transition shrink-0"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
+              return (
+                <div
+                  key={item.product.id}
+                  className="flex gap-4 bg-white border border-[#EFE8DA] rounded-2xl p-4 md:p-5"
+                >
+                  <Link to={`/product/${item.product.slug || item.product.id}`} className="shrink-0">
+                    <img
+                      src={item.product.images?.[0]?.url}
+                      alt={item.product.name}
+                      className="w-24 h-28 md:w-28 md:h-32 rounded-lg object-cover border border-[#EFE8DA]"
+                    />
+                  </Link>
 
-                  {(item.color || item.size) && (
-                    <p className="text-xs text-[#8C8577] mt-0.5">
-                      {[item.color, item.size].filter(Boolean).join(" · ")}
-                    </p>
-                  )}
-
-                  <p className="text-sm font-semibold text-[#2A2420] mt-1">
-                    {money(item.product.discount_price || item.product.price)}
-                  </p>
-
-                  <div className="mt-auto flex items-center justify-between pt-3">
-                    <div className="flex items-center border border-[#E7DFD1] rounded-full">
-                      <button
-                        onClick={() => decreaseQuantity(item.product.id, item.quantity)}
-                        className="w-8 h-8 flex items-center justify-center text-[#5B564E] hover:text-[#8B1E3F] transition"
-                        aria-label="Decrease quantity"
+                  <div className="flex-1 min-w-0 flex flex-col">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link
+                        to={`/product/${item.product.slug || item.product.id}`}
+                        className="text-sm md:text-base font-medium text-[#2A2420] hover:text-[#8B1E3F] transition-colors"
                       >
-                        <Minus size={13} />
-                      </button>
-                      <span className="w-8 text-center text-sm text-[#2A2420]">{item.quantity}</span>
+                        {item.product.name}
+                      </Link>
                       <button
-                        onClick={() => increaseQuantity(item.product.id)}
-                        className="w-8 h-8 flex items-center justify-center text-[#5B564E] hover:text-[#8B1E3F] transition"
-                        aria-label="Increase quantity"
+                        onClick={() => handleRemove(item.product.id)}
+                        aria-label="Remove item"
+                        className="text-[#A79E8E] hover:text-[#8B1E3F] transition shrink-0"
                       >
-                        <Plus size={13} />
+                        <Trash2 size={16} />
                       </button>
                     </div>
 
-                    <p className="text-sm font-semibold text-[#2A2420]">
-                      {money((item.product.discount_price || item.product.price) * item.quantity)}
-                    </p>
+                    {(item.color || item.size) && (
+                      <p className="text-xs text-[#8C8577] mt-0.5">
+                        {[item.color, item.size].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs text-[#A79E8E] line-through">
+                        {money(originalPrice)}
+                      </span>
+                      <span className="text-sm font-semibold text-[#2A2420]">
+                        {money(itemDiscountedPrice)}
+                      </span>
+                    </div>
+
+                    <div className="mt-auto flex items-center justify-between pt-3">
+                      <div className="flex items-center border border-[#E7DFD1] rounded-full">
+                        <button
+                          onClick={() => decreaseQuantity(item.product.id, item.quantity)}
+                          className="w-8 h-8 flex items-center justify-center text-[#5B564E] hover:text-[#8B1E3F] transition"
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus size={13} />
+                        </button>
+                        <span className="w-8 text-center text-sm text-[#2A2420]">{item.quantity}</span>
+                        <button
+                          onClick={() => increaseQuantity(item.product.id)}
+                          className="w-8 h-8 flex items-center justify-center text-[#5B564E] hover:text-[#8B1E3F] transition"
+                          aria-label="Increase quantity"
+                        >
+                          <Plus size={13} />
+                        </button>
+                      </div>
+
+                      <p className="text-sm font-semibold text-[#2A2420]">
+                        {money(itemDiscountedPrice * item.quantity)}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Order summary */}
@@ -165,7 +179,11 @@ const Cart = () => {
             <div className="space-y-2.5 text-sm">
               <div className="flex justify-between text-[#5B564E]">
                 <span>Subtotal ({cartItemsCount} items)</span>
-                <span>{money(total)}</span>
+                <span>{money(subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-[#3E7A4E]">
+                <span>Discount ({DISCOUNT_PERCENT}% off)</span>
+                <span>-{money(discountAmount)}</span>
               </div>
               <div className="flex justify-between text-[#5B564E]">
                 <span>Shipping</span>

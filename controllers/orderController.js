@@ -86,12 +86,13 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
       );
     });
 
-    const tax_price = 0.18;
+    // FIX: tax_rate (0.18) is the percentage used for calculation, not the amount
+    // to store. The column should hold the actual rupee amount of tax charged.
+    const tax_rate = 0.18;
+    const tax_price = Math.round(total_price * tax_rate * 100) / 100;
     const shipping_price = total_price >= 50 ? 0 : 2;
 
-    total_price = Math.round(
-      total_price + total_price * tax_price + shipping_price
-    );
+    total_price = Math.round(total_price + tax_price + shipping_price);
 
     console.log("TOTAL:", total_price);
 
@@ -146,12 +147,21 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
       return next(new ErrorHandler("Payment failed", 500));
     }
 
+    // FIX: the Razorpay order id was generated but never linked back to
+    // the order row, so orders and Razorpay orders had no way to be
+    // reconciled later.
+    await database.query(
+      `UPDATE orders SET razorpay_order_id = $1 WHERE id = $2`,
+      [paymentResponse.order.id, orderId]
+    );
+
     return res.status(200).json({
       success: true,
       message: "Order created successfully.",
       razorpayOrder: paymentResponse.order,
       key: process.env.RAZORPAY_KEY_ID,
       total_price,
+      orderId,
     });
   } catch (err) {
   console.error("========== ERROR ==========");
@@ -312,6 +322,37 @@ export const updateOrderStatus = catchAsyncErrors(async (req, res, next) => {
     success: true,
     message: "Order status updated.",
     updatedOrder: updatedOrder.rows[0],
+  });
+});
+
+// NEW: marks an order as paid. Use this for your WhatsApp-manual-verification
+// flow — call it once you've confirmed the payment on WhatsApp (can be wired
+// to an admin action, or auto-called by the "I have completed the payment"
+// button while you're in testing mode).
+export const confirmOrderPayment = catchAsyncErrors(async (req, res, next) => {
+  const { orderId } = req.params;
+
+  const results = await database.query(
+    `SELECT * FROM orders WHERE id = $1`,
+    [orderId]
+  );
+
+  if (results.rows.length === 0) {
+    return next(new ErrorHandler("Invalid order ID.", 404));
+  }
+
+  const updatedOrder = await database.query(
+    `UPDATE orders
+     SET payment_status = 'paid', paid_at = CURRENT_TIMESTAMP
+     WHERE id = $1
+     RETURNING *`,
+    [orderId]
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Payment confirmed.",
+    order: updatedOrder.rows[0],
   });
 });
 

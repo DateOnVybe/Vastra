@@ -11,6 +11,8 @@ import { toggleAuthPopup } from "../store/slices/popupSlice";
 
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
+const DISCOUNT_PERCENT = 10;
+
 const inputClasses =
   "w-full rounded-lg border border-[#E7DFD1] bg-white px-3.5 py-2.5 text-sm text-[#2A2420] " +
   "placeholder:text-[#A79E8E] outline-none transition " +
@@ -36,7 +38,9 @@ const Payment = () => {
   });
 
   const items = cart || [];
-  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const discountAmount = (subtotal * DISCOUNT_PERCENT) / 100;
+  const total = subtotal - discountAmount;
   const shippingCharge = total > 1999 ? 0 : 99;
   const tax = total * 0.05;
   const totalWithTax = total + tax + shippingCharge;
@@ -322,7 +326,11 @@ if (!items.length) {
             <div className="border-t border-[#EFE8DA] pt-3 space-y-1.5 text-sm">
               <div className="flex justify-between text-[#5B564E]">
                 <span>Subtotal</span>
-                <span>{money(total)}</span>
+                <span>{money(subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-[#3E7A4E]">
+                <span>Discount ({DISCOUNT_PERCENT}% off)</span>
+                <span>-{money(discountAmount)}</span>
               </div>
               <div className="flex justify-between text-[#5B564E]">
                 <span>Tax (5%)</span>

@@ -1,6 +1,8 @@
-import { useLocation } from "react-router-dom";
-import { MessageCircle, Copy, CheckCircle } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { MessageCircle, Copy, CheckCircle, LoaderCircle } from "lucide-react";
 import { useState } from "react";
+import { placeOrder } from "../store/slices/orderSlice";
 
 import paymentQR from "../assets/paymentQR.png";
 
@@ -8,6 +10,8 @@ const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 const PaymentInstructions = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const {
     amount = 0,
@@ -16,6 +20,7 @@ const PaymentInstructions = () => {
   } = location.state || {};
 
   const [copied, setCopied] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   // ===========================
   // CHANGE THESE DETAILS
@@ -35,7 +40,7 @@ const PaymentInstructions = () => {
     }, 2000);
   };
 
-  const openWhatsApp = () => {
+  const buildWhatsAppMessage = () => {
     let message = "";
 
     message += "🌸 *NEW ORDER - VASTRAMAYA* 🌸\n\n";
@@ -75,12 +80,41 @@ const PaymentInstructions = () => {
 
     message += "Thank you ❤️";
 
-    const encodedMessage = encodeURIComponent(message);
+    return encodeURIComponent(message);
+  };
 
+  const handlePaymentDone = async () => {
+    setSubmitting(true);
+
+    const resultAction = await dispatch(
+      placeOrder({
+        full_name: shipping.fullName,
+        phone: shipping.phone,
+        address: shipping.address,
+        city: shipping.city,
+        state: shipping.state,
+        pincode: shipping.pincode,
+        country: shipping.country || "India",
+        orderedItems: items,
+        paymentMethod: "whatsapp",
+      })
+    );
+
+    setSubmitting(false);
+
+    // Always open WhatsApp regardless of order-save outcome, so the
+    // customer can still reach you even if something went wrong saving it.
     window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`,
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${buildWhatsAppMessage()}`,
       "_blank"
     );
+
+    if (placeOrder.fulfilled.match(resultAction)) {
+      const order = resultAction.payload?.order;
+      navigate(order?.id ? `/order-success/${order.id}` : "/order-success");
+    }
+    // If it failed, placeOrder's own rejected-case toast already told the
+    // user; we just don't navigate away, so they stay on this page.
   };
 
   return (
@@ -183,14 +217,22 @@ const PaymentInstructions = () => {
         </div>
 
         <button
-          onClick={openWhatsApp}
-          className="w-full mt-10 bg-green-600 hover:bg-green-700 transition rounded-xl py-4 text-white font-semibold flex justify-center items-center gap-3"
+          onClick={handlePaymentDone}
+          disabled={submitting}
+          className="w-full mt-10 bg-green-600 hover:bg-green-700 transition rounded-xl py-4 text-white font-semibold
+            flex justify-center items-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-
-          <MessageCircle />
-
-          I HAVE COMPLETED PAYMENT
-
+          {submitting ? (
+            <>
+              <LoaderCircle size={18} className="animate-spin" />
+              Saving your order...
+            </>
+          ) : (
+            <>
+              <MessageCircle />
+              I HAVE COMPLETED PAYMENT
+            </>
+          )}
         </button>
 
         <div className="mt-8 flex items-center justify-center gap-2 text-[#777]">
