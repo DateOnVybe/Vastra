@@ -5,9 +5,9 @@ const FOOTER_LINKS = {
   shop: [
     // { name: "New Arrivals", path: "/new-arrivals" },
     { name: "Best Sellers", path: "/best-sellers" },
-    { name: "Bridal", path: "/bridal" },
-    { name: "Festival", path: "/festival" },
-    { name: "Track Order", path: "/track-order" },
+    // { name: "Bridal", path: "/bridal" },
+    // { name: "Festival", path: "/festival" },
+    // { name: "Track Order", path: "/track-order" },
   ],
   company: [
     { name: "Our Story", path: "/about" },
@@ -28,7 +28,7 @@ const FOOTER_LINKS = {
 };
 
 const SOCIAL_LINKS = [
-  { icon: Instagram, href: "#", label: "Instagram" },
+  { icon: Instagram, href: "https://www.instagram.com/vastramaya.01?igsh=dTdhcnBmb3NpdGV3", label: "Instagram" },
   { icon: Facebook, href: "#", label: "Facebook" },
   { icon: Youtube, href: "#", label: "YouTube" },
 ];

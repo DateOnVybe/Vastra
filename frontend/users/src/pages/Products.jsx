@@ -267,12 +267,12 @@ const Products = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
             <div>
-              <h1
+              {/* <h1
                 className="text-3xl text-[#2A2420]"
                 style={{ fontFamily: "'Cormorant Garamond', serif" }}
               >
                 {searchTerm ? `Results for "${searchTerm}"` : "All Sarees"}
-              </h1>
+              </h1> */}
               <p className="text-sm text-[#8C8577] mt-1">
                 {loading ? "Loading…" : `${totalProducts || 0} styles found`}
               </p>

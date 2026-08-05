@@ -98,9 +98,9 @@ const CategoryGrid = () => {
                   >
                     Shop Now
                   </span>
-                  <span className="text-[11px] text-white/70">
+                  {/* <span className="text-[11px] text-white/70">
                     {category.count} style{category.count === 1 ? "" : "s"}
-                  </span>
+                  </span> */}
                 </div>
               </div>
             </Link>
