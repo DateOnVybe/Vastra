@@ -2,7 +2,8 @@ export function AnnouncementBar() {
   const messages = [
     " Complementry Shipping across India",
     "Signature keepsake packaging with every order",
-    "New arrivals every Friday — join our newsletter",
+    "Visit our store in Lucknow — see & feel our sarees in person",
+
   ];
 
   return (
