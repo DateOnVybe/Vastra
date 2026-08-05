@@ -273,9 +273,9 @@ const Products = () => {
               >
                 {searchTerm ? `Results for "${searchTerm}"` : "All Sarees"}
               </h1> */}
-              <p className="text-sm text-[#8C8577] mt-1">
+              {/* <p className="text-sm text-[#8C8577] mt-1">
                 {loading ? "Loading…" : `${totalProducts || 0} styles found`}
-              </p>
+              </p> */}
             </div>
 
             <button
