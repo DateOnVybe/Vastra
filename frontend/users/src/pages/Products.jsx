@@ -43,11 +43,11 @@ const CATEGORIES = [
   "Fancy Sarees",
   "Matka Sarees",
   "Marshmallow sarees",
-  "Printed Sarees",
+  "Kalamkari Sarees",
   "Handloom Sarees",
   "Jamdani Sarees",
   "Embroidered Sarees",
-  "Pochampalli Sarees",
+  "Pochampally Sarees",
   "Ikat Sarees",
   "Bandhani Sarees",
   "Paithani Sarees",
@@ -266,18 +266,7 @@ const Products = () => {
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-10">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
-            <div>
-              {/* <h1
-                className="text-3xl text-[#2A2420]"
-                style={{ fontFamily: "'Cormorant Garamond', serif" }}
-              >
-                {searchTerm ? `Results for "${searchTerm}"` : "All Sarees"}
-              </h1> */}
-              {/* <p className="text-sm text-[#8C8577] mt-1">
-                {loading ? "Loading…" : `${totalProducts || 0} styles found`}
-              </p> */}
-            </div>
-
+          
             <button
               onClick={() => setIsMobileFilterOpen(true)}
               className="lg:hidden flex items-center gap-1.5 rounded-lg border border-[#E7DFD1]
