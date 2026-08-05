@@ -4,8 +4,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { CheckCircle2, Package, ArrowRight } from "lucide-react";
 import { fetchOrderTracking } from "../store/slices/trackingSlice";
 
-
-const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+const money = (n) =>
+  `₹${Number(n || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 const OrderSuccess = () => {
   const { orderId } = useParams();
@@ -15,6 +18,8 @@ const OrderSuccess = () => {
   useEffect(() => {
     if (orderId) dispatch(fetchOrderTracking(orderId));
   }, [dispatch, orderId]);
+
+  const totalPaid = order?.total_price ?? order?.total_amount ?? order?.amount ?? 0;
 
   return (
     <div className="min-h-screen bg-[#FBF8F3] flex items-center justify-center px-4 py-16">
@@ -45,7 +50,7 @@ const OrderSuccess = () => {
             </div>
             <div className="flex items-center justify-between text-sm mt-2">
               <span className="text-[#8C8577]">Total paid</span>
-              <span className="font-medium text-[#2A2420]">{money(order.total_amount)}</span>
+              <span className="font-medium text-[#2A2420]">{money(totalPaid)}</span>
             </div>
             <div className="flex items-center justify-between text-sm mt-2">
               <span className="text-[#8C8577]">Payment status</span>

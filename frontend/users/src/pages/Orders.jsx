@@ -6,7 +6,11 @@ import { fetchMyOrders } from "../store/slices/orderSlice";
 
 const STATUS_OPTIONS = ["all", "placed", "confirmed", "shipped", "delivered", "cancelled"];
 
-const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+const money = (n) =>
+  `₹${Number(n || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 const formatDate = (iso) => {
   if (!iso) return "—";

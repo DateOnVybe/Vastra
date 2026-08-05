@@ -1,6 +1,6 @@
 export function AnnouncementBar() {
   const messages = [
-    "Shipping across India",
+    " Complementry Shipping across India",
     "Signature keepsake packaging with every order",
     "New arrivals every Friday — join our newsletter",
   ];

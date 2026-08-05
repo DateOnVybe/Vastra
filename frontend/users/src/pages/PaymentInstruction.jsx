@@ -6,7 +6,11 @@ import { placeOrder } from "../store/slices/orderSlice";
 
 import paymentQR from "../assets/paymentQR.png";
 
-const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+const money = (n) =>
+  `₹${Number(n || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 const PaymentInstructions = () => {
   const location = useLocation();
@@ -62,11 +66,11 @@ const PaymentInstructions = () => {
     items.forEach((item, index) => {
       message += `${index + 1}. ${item.product.name}\n`;
       message += `   Qty : ${item.quantity}\n`;
-      message += `   Price : ₹${item.product.price}\n\n`;
+      message += `   Price : ${money(item.product.price)}\n\n`;
     });
 
     message += "━━━━━━━━━━━━━━━━━━━━━━\n";
-    message += `💰 *TOTAL AMOUNT : ₹${amount}*\n`;
+    message += `💰 *TOTAL AMOUNT : ${money(amount)}*\n`;
     message += "━━━━━━━━━━━━━━━━━━━━━━\n\n";
 
     message += "✅ I have successfully completed the payment.\n\n";

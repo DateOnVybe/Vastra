@@ -37,7 +37,8 @@ const RefundPolicy = () => {
           </div>
 
           <ul className="space-y-3 list-disc ml-6 text-gray-700 leading-8">
-            <li>Returns must be requested within <strong>7 days</strong> of delivery only on damaged product.</li>
+            <li>Returns must be requested within <strong>7 days</strong> of delivery only on damaged product. </li>
+            <li>Unboxing Video should be shared for security purpose </li>
 
             <li>
               The product must be unused, unwashed, unworn, and in its original

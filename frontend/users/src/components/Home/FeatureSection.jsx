@@ -4,7 +4,7 @@ const FEATURES = [
   {
     icon: Truck,
     title: "Free Shipping",
-    description: "Complimentary delivery on all orders above ₹999, anywhere in India.",
+    description: "Complimentary delivery on all orders above ₹2999, anywhere in India.",
   },
   {
     icon: RotateCcw,

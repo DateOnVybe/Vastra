@@ -7,7 +7,11 @@ import ReviewsContainer from "../components/Products/ReviewsContainer";
 import { fetchProductDetails } from "../store/slices/productSlice";
 import { addToCart } from "../store/slices/cartSlice";
 
-const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+const money = (n) =>
+     `₹${Number(n || 0).toLocaleString("en-IN", {
+       minimumFractionDigits: 2,
+       maximumFractionDigits: 2,
+     })}`;
 
 const DISCOUNT_PERCENT = 10;
 

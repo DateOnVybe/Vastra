@@ -15,9 +15,9 @@ const labelClasses = "block text-xs font-medium text-[#5B564E] mb-1.5";
 const CATEGORY_OPTIONS = [
   "Silk Sarees",
   "Cotton Sarees",
-  "Banarasi Sarees",
+  // "Banarasi Sarees",
   "Kanjivaram Sarees",
-  "Chiffon Sarees",
+  "Gadwal Sarees",
   "Georgette Sarees",
   "Linen Sarees",
   "Organza Sarees",
@@ -27,14 +27,17 @@ const CATEGORY_OPTIONS = [
   "Casual Sarees",
   "Printed Sarees",
   "Handloom Sarees",
+  "Jamdani Sarees",
   "Embroidered Sarees",
-  "Lehenga Sarees",
-  "Half & Half Sarees",
+  "Pochampalli Sarees",
+  "Ikat Sarees",
   "Bandhani Sarees",
   "Paithani Sarees",
-  "Tant Sarees",
-  "Net Sarees",
+  "Tissue Sarees",
+  "Chinon Sarees",
   "Khadi Sarees",
+  "Mysore Silk Sarees",
+  "Patola Sarees",
 ];
 
 const UpdateProductModal = ({ selectedProduct }) => {

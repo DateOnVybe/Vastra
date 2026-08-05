@@ -9,7 +9,11 @@ import { placeOrder } from "../store/slices/orderSlice";
 import { toggleAuthPopup } from "../store/slices/popupSlice";
 // import { sendWhatsAppOrder } from "../api/whatsapp";
 
-const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+const money = (n) =>
+     `₹${Number(n || 0).toLocaleString("en-IN", {
+       minimumFractionDigits: 2,
+       maximumFractionDigits: 2,
+     })}`;
 
 const DISCOUNT_PERCENT = 10;
 

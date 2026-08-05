@@ -5,7 +5,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { updateCartQuantity, removeFromCart } from "../store/slices/cartSlice";
 import { toggleAuthPopup } from "../store/slices/popupSlice";
 
-const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+const money = (n) =>
+     `₹${Number(n || 0).toLocaleString("en-IN", {
+       minimumFractionDigits: 2,
+       maximumFractionDigits: 2,
+     })}`;
 
 const DISCOUNT_PERCENT = 10;
 
