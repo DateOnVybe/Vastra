@@ -4,8 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, Check } from "lucide-react";
 import { toast } from "react-toastify";
 import PaymentForm from "../components/PaymentForm";
-// import { placeOrder, verifyRazorpayPayment, markPaymentFailed } from "../store/slices/orderSlice";
-import { placeOrder } from "../store/slices/orderSlice";
+import { placeOrder, verifyRazorpayPayment, markPaymentFailed } from "../store/slices/orderSlice";
 import { toggleAuthPopup } from "../store/slices/popupSlice";
 // import { sendWhatsAppOrder } from "../api/whatsapp";
 

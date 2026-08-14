@@ -85,7 +85,7 @@ const PaymentForm = ({
         <div className="flex-1 h-px bg-gray-300"></div>
       </div>
 
-      {/* WhatsApp Button */}
+      {/* WhatsApp Button
       <button
         type="button"
         onClick={onWhatsAppOrder}
@@ -105,7 +105,7 @@ const PaymentForm = ({
       <p className="flex items-center justify-center gap-1.5 text-xs text-[#A79E8E]">
         <Lock size={11} />
         Your information remains secure.
-      </p>
+      </p> */}
     </form>
   );
 };
