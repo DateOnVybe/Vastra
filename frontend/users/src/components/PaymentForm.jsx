@@ -59,7 +59,7 @@ const PaymentForm = ({
         <p className="text-xs text-[#8B1E3F]">{errorMessage}</p>
       )}
 
-      {/* Razorpay Button
+      {/* Razorpay Button */  }
       <button
         type="submit"
         disabled={busy}
@@ -72,7 +72,7 @@ const PaymentForm = ({
         {busy
           ? "Processing..."
           : `Pay via Razorpay ${typeof amount === "number" ? money(amount) : ""}`}
-      </button> */}
+      </button>
 
       {/* Divider */}
       <div className="flex items-center">
