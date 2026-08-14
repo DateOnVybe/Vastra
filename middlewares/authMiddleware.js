@@ -4,7 +4,7 @@ import ErrorHandler from "./errorMiddleware.js";
 import database from "../database/db.js";
 
 export const isAuthenticated = catchAsyncErrors(async (req, res, next) => {
-  const { token } = req.cookies;
+  const token = req.cookies?.token;
 
   if (!token) {
     return next(
@@ -28,20 +28,47 @@ export const isAuthenticated = catchAsyncErrors(async (req, res, next) => {
 
     next();
   } catch (error) {
+    console.error("========== AUTH ERROR ==========");
+    console.error(error);
+
     if (error.name === "TokenExpiredError") {
       return next(
-        new ErrorHandler("Your session has expired. Please login again.", 401)
+        new ErrorHandler(
+          "Your session has expired. Please login again.",
+          401
+        )
+      );
+    }
+
+    if (error.name === "JsonWebTokenError") {
+      return next(
+        new ErrorHandler(
+          "Invalid authentication token. Please login again.",
+          401
+        )
       );
     }
 
     return next(
-      new ErrorHandler("Invalid authentication token. Please login again.", 401)
+      new ErrorHandler(
+        "Authentication failed. Please login again.",
+        401
+      )
     );
   }
 });
 
 export const authorizedRoles = (...roles) => {
   return (req, res, next) => {
+    if (!req.user) {
+      return next(
+        new ErrorHandler(
+          "Please login to access this resource.",
+          401
+        )
+      );
+    }
+
     if (!roles.includes(req.user.role)) {
       return next(
         new ErrorHandler(
