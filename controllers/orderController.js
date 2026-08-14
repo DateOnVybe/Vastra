@@ -148,7 +148,17 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
     console.log("RAZORPAY RESPONSE:", paymentResponse);
 
     if (!paymentResponse.success) {
-      return next(new ErrorHandler("Payment failed", 500));
+      console.error(
+        "RAZORPAY ORDER CREATION FAILED:",
+        paymentResponse.message
+      );
+
+      return next(
+        new ErrorHandler(
+          paymentResponse.message || "Razorpay order creation failed.",
+          500
+        )
+      );
     }
 
     // FIX: the Razorpay order id was generated but never linked back to
@@ -168,15 +178,15 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
       orderId,
     });
   } catch (err) {
-  console.error("========== ERROR ==========");
-  console.error(err);
-  console.error(err.stack);
+    console.error("========== ERROR ==========");
+    console.error(err);
+    console.error(err.stack);
 
-  return res.status(500).json({
-    success: false,
-    message: err.message,
-  });
-}
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
 });
 
 export const fetchSingleOrder = catchAsyncErrors(async (req, res, next) => {
