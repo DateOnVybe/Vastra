@@ -50,9 +50,9 @@ const PaymentForm = ({
           Secure online payment using Razorpay.
         </p>
 
-        <p className="text-xs text-red-500 mt-2">
+        {/* <p className="text-xs text-red-500 mt-2">
           (Temporarily unavailable while merchant verification is in progress.)
-        </p>
+        </p> */}
       </div>
 
       {errorMessage && (
@@ -78,9 +78,9 @@ const PaymentForm = ({
       <div className="flex items-center">
         <div className="flex-1 h-px bg-gray-300"></div>
 
-        <span className="px-3 text-xs text-gray-500">
+        {/* <span className="px-3 text-xs text-gray-500">
           OR
-        </span>
+        </span> */}
 
         <div className="flex-1 h-px bg-gray-300"></div>
       </div>
