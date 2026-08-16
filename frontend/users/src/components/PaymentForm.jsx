@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { Loader2, Lock } from "lucide-react";
 
-const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
+
+const money = (n) =>
+     `₹${Number(n || 0).toLocaleString("en-IN", {
+       minimumFractionDigits: 2,
+       maximumFractionDigits: 2,
+     })}`;
 
 const PaymentForm = ({ amount, onPlaceOrder, isPlacing }) => {
   const [errorMessage, setErrorMessage] = useState("");

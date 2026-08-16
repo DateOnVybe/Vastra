@@ -1,7 +1,17 @@
 import axios from "axios";
 
+// Default parcel weight in grams, used when order items don't carry their
+// own weight data. Adjust this (or wire in real per-product weights) once
+// you have that data — it affects Delhivery's rate/serviceability check.
+const DEFAULT_PARCEL_WEIGHT_GRAMS = 500;
+
 export const generateDelhiveryShipment = async (order, shippingInfo) => {
   try {
+    const totalQuantity = (order.order_items || []).reduce(
+      (sum, item) => sum + (item.quantity || 1),
+      0
+    ) || 1;
+
     const payload = {
       shipments: [
         {
@@ -16,7 +26,10 @@ export const generateDelhiveryShipment = async (order, shippingInfo) => {
           payment_mode: "Prepaid", // since you're on Razorpay
           total_amount: order.total_price,
           products_desc: "Saree",
-          quantity: order.order_items?.length || 1,
+          quantity: totalQuantity,
+          // FIX: weight was missing entirely — required by Delhivery for
+          // rate/serviceability calculation.
+          weight: DEFAULT_PARCEL_WEIGHT_GRAMS,
         },
       ],
       pickup_location: {
@@ -24,9 +37,15 @@ export const generateDelhiveryShipment = async (order, shippingInfo) => {
       },
     };
 
+    // FIX: the JSON payload must be URL-encoded before being placed inside
+    // an application/x-www-form-urlencoded body — raw JSON.stringify()
+    // output can contain characters (&, =, +, spaces) that corrupt the
+    // encoded body if not escaped.
+    const body = `format=json&data=${encodeURIComponent(JSON.stringify(payload))}`;
+
     const response = await axios.post(
       "https://track.delhivery.com/api/cmu/create.json",
-      `format=json&data=${JSON.stringify(payload)}`,
+      body,
       {
         headers: {
           Authorization: `Token ${process.env.DELHIVERY_API_TOKEN}`,
