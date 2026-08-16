@@ -1,14 +1,14 @@
 import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import ErrorHandler from "../middlewares/errorMiddleware.js";
 import database from "../database/db.js";
+import { generateDelhiveryShipment } from "../utils/generateDelhiveryShipment.js";
 
 // Ordered list of the "happy path" statuses — used to know what "next" means
 // and to stop an admin from moving a shipment backward by mistake.
 const STATUS_FLOW = ["pending", "packed", "shipped", "out_for_delivery", "delivered"];
 const TERMINAL_STATUSES = ["delivered", "cancelled", "returned"];
 
-// Builds a public tracking URL for the carrier. Swap this out (or add more
-// carriers) once you have real integration details from Ekart.
+// Builds a public tracking URL for the carrier.
 const buildTrackingUrl = (carrier, trackingNumber) => {
   if (!trackingNumber) return null;
   const c = (carrier || "").toLowerCase();
@@ -22,42 +22,83 @@ const buildTrackingUrl = (carrier, trackingNumber) => {
   return null;
 };
 
-// @desc    Create/attach a shipment to an order (sets carrier + tracking number)
+// @desc    Create a real Delhivery shipment for an order (calls Delhivery's
+//          API instead of expecting a manually-typed tracking number)
 // @route   POST /api/v1/shipping/:orderId/create
 // @access  Private/Admin
 export const createShipment = catchAsyncErrors(async (req, res, next) => {
   const { orderId } = req.params;
-  const { carrier = "Ekart", trackingNumber, estimatedDelivery } = req.body;
 
-  if (!trackingNumber) {
-    return next(new ErrorHandler("Tracking number is required.", 400));
-  }
+  // Fetch the order + shipping info together
+  const orderResult = await database.query(
+    `SELECT o.*,
+        s.full_name, s.phone, s.address, s.city, s.state, s.country, s.pincode
+     FROM orders o
+     LEFT JOIN shipping_info s ON s.order_id = o.id
+     WHERE o.id = $1`,
+    [orderId]
+  );
 
-  const order = await database.query("SELECT * FROM orders WHERE id = $1", [orderId]);
-  if (order.rows.length === 0) {
+  if (orderResult.rows.length === 0) {
     return next(new ErrorHandler("Order not found.", 404));
   }
 
-  const trackingUrl = buildTrackingUrl(carrier, trackingNumber);
+  const order = orderResult.rows[0];
+
+  if (order.payment_status !== "paid") {
+    return next(new ErrorHandler("Cannot ship an order that hasn't been paid.", 400));
+  }
+
+  if (order.tracking_number) {
+    return next(new ErrorHandler("Shipment already created for this order.", 400));
+  }
+
+  const shippingInfo = {
+    full_name: order.full_name,
+    phone: order.phone,
+    address: order.address,
+    city: order.city,
+    state: order.state,
+    country: order.country,
+    pincode: order.pincode,
+  };
+
+  const shipmentResponse = await generateDelhiveryShipment(order, shippingInfo);
+
+  if (!shipmentResponse.success) {
+    console.error("DELHIVERY SHIPMENT FAILED:", shipmentResponse.error);
+    return next(new ErrorHandler("Failed to create Delhivery shipment.", 500));
+  }
+
+  const waybill = shipmentResponse.data?.packages?.[0]?.waybill;
+
+  if (!waybill) {
+    console.error("DELHIVERY RESPONSE MISSING WAYBILL:", shipmentResponse.data);
+    return next(new ErrorHandler("Delhivery did not return a waybill number.", 500));
+  }
+
+  const carrier = "Delhivery";
+  const trackingUrl = buildTrackingUrl(carrier, waybill);
 
   const result = await database.query(
     `UPDATE orders
      SET carrier = $1, tracking_number = $2, tracking_url = $3,
-         shipping_status = 'packed', estimated_delivery = $4
-     WHERE id = $5 RETURNING *`,
-    [carrier, trackingNumber, trackingUrl, estimatedDelivery || null, orderId]
+         shipping_status = 'packed'
+     WHERE id = $4 RETURNING *`,
+    [carrier, waybill, trackingUrl, orderId]
   );
 
   await database.query(
     `INSERT INTO order_tracking_events (order_id, status, note, created_by)
      VALUES ($1, 'packed', $2, $3)`,
-    [orderId, `Shipment created via ${carrier}`, req.user.id]
+    [orderId, `Shipment created via Delhivery — waybill ${waybill}`, req.user.id]
   );
 
   res.status(201).json({
     success: true,
-    message: "Shipment created.",
+    message: "Delhivery shipment created.",
     order: result.rows[0],
+    waybill,
   });
 });
 
@@ -128,22 +169,22 @@ export const addTrackingEvent = catchAsyncErrors(async (req, res, next) => {
 // @access  Private (order owner or admin)
 export const getOrderTracking = catchAsyncErrors(async (req, res, next) => {
   const { orderId } = req.params;
-const orderResult = await database.query(
-  `SELECT
-      o.*,
-      s.full_name,
-      s.phone,
-      s.address,
-      s.city,
-      s.state,
-      s.country,
-      s.pincode
-   FROM orders o
-   LEFT JOIN shipping_info s
-     ON s.order_id = o.id
-   WHERE o.id = $1`,
-  [orderId]
-);
+  const orderResult = await database.query(
+    `SELECT
+        o.*,
+        s.full_name,
+        s.phone,
+        s.address,
+        s.city,
+        s.state,
+        s.country,
+        s.pincode
+     FROM orders o
+     LEFT JOIN shipping_info s
+       ON s.order_id = o.id
+     WHERE o.id = $1`,
+    [orderId]
+  );
 
   if (orderResult.rows.length === 0) {
     return next(new ErrorHandler("Order not found.", 404));
@@ -188,16 +229,18 @@ export const getMyShipments = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// @desc    Webhook stub for a future real carrier integration (e.g. Ekart).
-//          Once you have Ekart's webhook payload spec, map their fields to
-//          addTrackingEvent's shape here instead of building it by hand.
+// @desc    Webhook for Delhivery status updates. Once you have Delhivery's
+//          actual webhook payload spec/signature scheme from their docs or
+//          your account rep, map their fields into addTrackingEvent's shape
+//          here (status names will need translating — Delhivery's internal
+//          status strings differ from your STATUS_FLOW values above).
 // @route   POST /api/v1/shipping/webhook/:carrier
 // @access  Public (should be secured with a shared secret / signature check
 //          once you have real carrier credentials)
 export const carrierWebhook = catchAsyncErrors(async (req, res, next) => {
   const { carrier } = req.params;
 
-  // TODO: verify the request actually came from the carrier (signature/secret
+  // TODO: verify the request actually came from Delhivery (signature/secret
   // header check) before trusting anything in req.body once this goes live.
 
   console.log(`[${carrier} webhook] received:`, req.body);

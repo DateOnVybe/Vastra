@@ -35,7 +35,7 @@ import ShippingPolicy from "./pages/ShippingPolicy";
 import TermsConditions from "./pages/TermsCondition";
 import OrderSuccess from "./pages/Ordersuccess";
 import OrderFailed from "./pages/Orderfailed";
-import PaymentInstructions from "./pages/PaymentInstruction";
+// import PaymentInstructions from "./pages/PaymentInstruction";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 
