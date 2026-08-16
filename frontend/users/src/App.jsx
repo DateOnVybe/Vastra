@@ -115,7 +115,7 @@ const App = () => {
             <Route path="/terms" element={<TermsConditions />} />
             <Route path="/order-success/:orderId" element={<OrderSuccess />} />
             <Route path="/order-failed/:orderId" element={<OrderFailed />} />
-            <Route path="/payment-instructions" element={<PaymentInstructions />} />
+            {/* <Route path="/payment-instructions" element={<PaymentInstructions />} /> */}
             <Route path="/password/reset/:token" element={<ResetPasswordPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

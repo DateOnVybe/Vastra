@@ -6,7 +6,6 @@ import { toast } from "react-toastify";
 import PaymentForm from "../components/PaymentForm";
 import { placeOrder, verifyRazorpayPayment, markPaymentFailed } from "../store/slices/orderSlice";
 import { toggleAuthPopup } from "../store/slices/popupSlice";
-// import { sendWhatsAppOrder } from "../api/whatsapp";
 
 const money = (n) =>
      `₹${Number(n || 0).toLocaleString("en-IN", {
@@ -48,23 +47,21 @@ const Payment = () => {
   const tax = total * 0.05;
   const totalWithTax = total + tax + shippingCharge;
 
-  // If the user isn't logged in, send them back to the cart and open the
-  // login popup instead of navigating to a non-existent /login route.
   useEffect(() => {
+    if (!authUser) {
+      dispatch(toggleAuthPopup());
+      navigate("/cart", { replace: true });
+    }
+  }, [authUser, dispatch, navigate]);
+
   if (!authUser) {
-    dispatch(toggleAuthPopup());
-    navigate("/cart", { replace: true });
+    return null;
   }
-}, [authUser, dispatch, navigate]);
 
-if (!authUser) {
-  return null;
-}
-
-if (!items.length) {
-  navigate("/cart", { replace: true });
-  return null;
-}
+  if (!items.length) {
+    navigate("/cart", { replace: true });
+    return null;
+  }
 
   const handleShippingChange = (e) => {
     setShippingDetails({ ...shippingDetails, [e.target.name]: e.target.value });
@@ -92,7 +89,7 @@ if (!items.length) {
 
     if (!placeOrder.fulfilled.match(resultAction)) return;
 
-    const { razorpayOrder, key } = resultAction.payload;
+    const { razorpayOrder, key, orderId } = resultAction.payload;
 
     if (!razorpayOrder || !key) {
       console.error("Missing razorpayOrder or key in response:", resultAction.payload);
@@ -129,7 +126,7 @@ if (!items.length) {
           const order = verifyResult.payload?.order;
           navigate(order?.id ? `/order-success/${order.id}` : "/order-success");
         } else {
-          navigate(`/order-failed/${order.id}`);
+          navigate(`/order-failed/${orderId}`);
         }
       },
       prefill: {
@@ -141,9 +138,14 @@ if (!items.length) {
       },
       modal: {
         ondismiss: function () {
-          // No backend "mark as failed" endpoint exists yet for this
-          // payment_intent_id-based schema — this just informs the user for
-          // now. See note below.
+          // User closed the Razorpay popup without paying — mark it failed
+          // so it doesn't sit in the DB looking like a legitimate order.
+          dispatch(
+            markPaymentFailed({
+              razorpay_order_id: razorpayOrder.id,
+              reason: "Payment cancelled by user",
+            })
+          );
           toast.info("Payment cancelled.");
         },
       },
@@ -151,20 +153,15 @@ if (!items.length) {
 
     const rzp = new window.Razorpay(options);
     rzp.on("payment.failed", function (response) {
-      dispatch(markPaymentFailed({ orderId: order.id, reason: response.error?.description }));
-      navigate(`/order-failed/${order.id}`);
+      dispatch(
+        markPaymentFailed({
+          razorpay_order_id: response.error?.metadata?.order_id || razorpayOrder.id,
+          reason: response.error?.description,
+        })
+      );
+      navigate(`/order-failed/${orderId}`);
     });
     rzp.open();
-  };
-
-  const handleWhatsAppOrder = () => {
-    navigate("/payment-instructions", {
-      state: {
-        amount: totalWithTax,
-        shipping: shippingDetails,
-        items,
-      },
-    });
   };
 
   return (
@@ -305,7 +302,6 @@ if (!items.length) {
                 <PaymentForm
                   amount={totalWithTax}
                   onPlaceOrder={handlePlaceOrder}
-                  onWhatsAppOrder={handleWhatsAppOrder}
                   isPlacing={placingOrder}
                 />
               </div>
