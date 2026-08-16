@@ -5,7 +5,7 @@ import { createShipment } from "./delhivery/CreateShipment.js";
 // Never throws — a Delhivery failure must not undo a successful payment.
 // On failure, the order simply stays at its default shipping_status
 // ('pending') so it's visible on the admin dashboard for manual handling.
-export async function createShipmentForOrder(orderId, payload) {
+export async function createShipmentForOrder(orderId, payload, paymentMode = "Prepaid") {
   try {
     const totalQuantity =
       (payload.items || []).reduce((sum, item) => sum + (item.quantity || 1), 0) || 1;
@@ -19,7 +19,7 @@ export async function createShipmentForOrder(orderId, payload) {
       state: payload.state,
       phone: payload.phone,
       orderId: orderId,
-      paymentMode: "Prepaid", // site is Razorpay-only
+      paymentMode, // "Prepaid" for Razorpay, "COD" for cash on delivery
       amount: payload.total_price,
       quantity: totalQuantity,
     };

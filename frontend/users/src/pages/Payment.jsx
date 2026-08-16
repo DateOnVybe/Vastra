@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeft, Check } from "lucide-react";
 import { toast } from "react-toastify";
 import PaymentForm from "../components/PaymentForm";
-import { placeOrder, verifyRazorpayPayment, markPaymentFailed } from "../store/slices/orderSlice";
+import { placeOrder, placeCODOrder, verifyRazorpayPayment, markPaymentFailed } from "../store/slices/orderSlice";
 import { toggleAuthPopup } from "../store/slices/popupSlice";
 
 const money = (n) =>
@@ -175,6 +175,26 @@ const Payment = () => {
     rzp.open();
   };
 
+  const handleCODOrder = async () => {
+    const resultAction = await dispatch(
+      placeCODOrder({
+        full_name: shippingDetails.fullName,
+        phone: shippingDetails.phone,
+        address: shippingDetails.address,
+        city: shippingDetails.city,
+        state: shippingDetails.state,
+        pincode: shippingDetails.pincode,
+        country: shippingDetails.country,
+        orderedItems: items,
+      })
+    );
+
+    if (!placeCODOrder.fulfilled.match(resultAction)) return;
+
+    const order = resultAction.payload?.order;
+    navigate(order?.id ? `/order-success/${order.id}` : "/order-success");
+  };
+
   return (
     <div className="min-h-screen bg-[#FBF8F3]">
       <div className="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-12">
@@ -313,6 +333,7 @@ const Payment = () => {
                 <PaymentForm
                   amount={totalWithTax}
                   onPlaceOrder={handlePlaceOrder}
+                  onCODOrder={handleCODOrder}
                   isPlacing={placingOrder}
                 />
               </div>

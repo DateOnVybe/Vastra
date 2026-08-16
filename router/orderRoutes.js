@@ -4,6 +4,7 @@ import {
   placeNewOrder,
   fetchMyOrders,
   fetchAllOrders,
+  placeCODOrder,
   updateOrderStatus,
   deleteOrder,
 } from "../controllers/orderController.js";
@@ -11,6 +12,7 @@ import {
   isAuthenticated,
   authorizedRoles,
 } from "../middlewares/authMiddleware.js";
+
 
 const router = express.Router();
 
@@ -24,6 +26,7 @@ router.post(
   placeNewOrder
 );
 
+router.post("/new-cod", isAuthenticated, placeCODOrder);
 router.get("/:orderId", isAuthenticated, fetchSingleOrder);
 router.get("/orders/me", isAuthenticated, fetchMyOrders);
 router.get(

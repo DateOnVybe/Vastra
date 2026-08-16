@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { Loader2, Lock } from "lucide-react";
-
+import { Loader2, Lock, Banknote } from "lucide-react";
 
 const money = (n) =>
-     `₹${Number(n || 0).toLocaleString("en-IN", {
-       minimumFractionDigits: 2,
-       maximumFractionDigits: 2,
-     })}`;
+  `₹${Number(n || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
-const PaymentForm = ({ amount, onPlaceOrder, isPlacing }) => {
+const PaymentForm = ({ amount, onPlaceOrder, onCODOrder, isPlacing }) => {
+  const [method, setMethod] = useState("razorpay"); // "razorpay" | "cod"
   const [errorMessage, setErrorMessage] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -19,9 +19,13 @@ const PaymentForm = ({ amount, onPlaceOrder, isPlacing }) => {
     setIsProcessing(true);
 
     try {
-      await onPlaceOrder();
+      if (method === "cod") {
+        await onCODOrder();
+      } else {
+        await onPlaceOrder();
+      }
     } catch (error) {
-      setErrorMessage("Unable to initiate payment.");
+      setErrorMessage("Unable to place order.");
     }
 
     setIsProcessing(false);
@@ -40,22 +44,46 @@ const PaymentForm = ({ amount, onPlaceOrder, isPlacing }) => {
         </div>
       )}
 
-      {/* Razorpay Box */}
-      <div className="rounded-lg border border-[#E7DFD1] bg-[#F8F6F2] p-4">
-        <p className="font-medium text-[#2A2420]">
-          Razorpay Secure Checkout
-        </p>
+      {/* Payment method selection */}
+      <div className="space-y-3">
+        <button
+          type="button"
+          onClick={() => setMethod("razorpay")}
+          className={`w-full text-left rounded-lg border p-4 transition-colors ${
+            method === "razorpay"
+              ? "border-[#8B1E3F] bg-[#8B1E3F]/5"
+              : "border-[#E7DFD1] bg-[#F8F6F2]"
+          }`}
+        >
+          <p className="font-medium text-[#2A2420]">Razorpay Secure Checkout</p>
+          <p className="text-sm text-[#666] mt-1">
+            Secure online payment using Razorpay.
+          </p>
+        </button>
 
-        <p className="text-sm text-[#666] mt-1">
-          Secure online payment using Razorpay.
-        </p>
+        <button
+          type="button"
+          onClick={() => setMethod("cod")}
+          className={`w-full text-left rounded-lg border p-4 transition-colors ${
+            method === "cod"
+              ? "border-[#8B1E3F] bg-[#8B1E3F]/5"
+              : "border-[#E7DFD1] bg-[#F8F6F2]"
+          }`}
+        >
+          <p className="font-medium text-[#2A2420] flex items-center gap-2">
+            <Banknote size={16} />
+            Cash on Delivery
+          </p>
+          <p className="text-sm text-[#666] mt-1">
+            Pay in cash when your order arrives.
+          </p>
+        </button>
       </div>
 
       {errorMessage && (
         <p className="text-xs text-[#8B1E3F]">{errorMessage}</p>
       )}
 
-      {/* Razorpay Button */}
       <button
         type="submit"
         disabled={busy}
@@ -67,6 +95,8 @@ const PaymentForm = ({ amount, onPlaceOrder, isPlacing }) => {
 
         {busy
           ? "Processing..."
+          : method === "cod"
+          ? "Place Order (Pay on Delivery)"
           : `Pay via Razorpay ${typeof amount === "number" ? money(amount) : ""}`}
       </button>
 

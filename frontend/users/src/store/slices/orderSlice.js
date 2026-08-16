@@ -31,7 +31,22 @@ export const placeOrder = createAsyncThunk(
       toast.success(res.data.message);
       return res.data;
     } catch (error) {
-       console.error("NEW ORDER ERROR:", error);
+      console.error("NEW ORDER ERROR:", error);
+      const message = error.response?.data?.message || "Failed to place order.";
+      toast.error(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  }
+);
+
+export const placeCODOrder = createAsyncThunk(
+  "orders/newCOD",
+  async (data, thunkAPI) => {
+    try {
+      const res = await axiosInstance.post("/order/new-cod", data);
+      toast.success(res.data.message);
+      return res.data;
+    } catch (error) {
       const message = error.response?.data?.message || "Failed to place order.";
       toast.error(message);
       return thunkAPI.rejectWithValue(message);
@@ -128,6 +143,15 @@ const orderSlice = createSlice({
         state.razorpayKey = action.payload.key;
       })
       .addCase(placeOrder.rejected, (state) => {
+        state.placingOrder = false;
+      })
+      .addCase(placeCODOrder.pending, (state) => {
+        state.placingOrder = true;
+      })
+      .addCase(placeCODOrder.fulfilled, (state) => {
+        state.placingOrder = false;
+      })
+      .addCase(placeCODOrder.rejected, (state) => {
         state.placingOrder = false;
       })
 
