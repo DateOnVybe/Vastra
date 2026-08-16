@@ -19,8 +19,11 @@ export const verifyRazorpayPayment = catchAsyncErrors(async (req, res, next) => 
     return next(new ErrorHandler("Payment verification failed.", 400));
   }
 
+  // FIX: this table has no "payment_intent_id" column — the actual column
+  // is "razorpay_order_id". The old query would 500 on every single
+  // verification attempt.
   const paymentResult = await database.query(
-    `SELECT * FROM payments WHERE payment_intent_id = $1`,
+    `SELECT * FROM payments WHERE razorpay_order_id = $1`,
     [razorpay_order_id]
   );
 
@@ -54,13 +57,23 @@ export const verifyRazorpayPayment = catchAsyncErrors(async (req, res, next) => 
     });
   }
 
+  // FIX: same column name correction, plus now also saving the
+  // razorpay_payment_id and razorpay_signature this table already has
+  // columns for, so the payment record is actually complete.
   await database.query(
-    `UPDATE payments SET payment_status = 'Paid' WHERE payment_intent_id = $1`,
-    [razorpay_order_id]
+    `UPDATE payments
+     SET payment_status = 'Paid',
+         razorpay_payment_id = $1,
+         razorpay_signature = $2
+     WHERE razorpay_order_id = $3`,
+    [razorpay_payment_id, razorpay_signature, razorpay_order_id]
   );
 
+  // Also sync the orders table's own payment_status column — the
+  // admin dashboard and "My Orders" pages read this directly off the
+  // order row, not the payments table.
   const orderResult = await database.query(
-    `UPDATE orders SET paid_at = NOW() WHERE id = $1 RETURNING *`,
+    `UPDATE orders SET paid_at = NOW(), payment_status = 'paid' WHERE id = $1 RETURNING *`,
     [payment.order_id]
   );
 
@@ -96,8 +109,9 @@ export const markPaymentFailed = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("razorpay_order_id is required.", 400));
   }
 
+  // FIX: same column name correction as above.
   const paymentResult = await database.query(
-    `SELECT * FROM payments WHERE payment_intent_id = $1`,
+    `SELECT * FROM payments WHERE razorpay_order_id = $1`,
     [razorpay_order_id]
   );
 
@@ -129,9 +143,18 @@ export const markPaymentFailed = catchAsyncErrors(async (req, res, next) => {
     });
   }
 
+  // FIX: same column name correction.
   await database.query(
-    `UPDATE payments SET payment_status = 'Failed' WHERE payment_intent_id = $1`,
+    `UPDATE payments SET payment_status = 'Failed' WHERE razorpay_order_id = $1`,
     [razorpay_order_id]
+  );
+
+  // Sync orders.payment_status too, and mark order_status as 'Cancelled'
+  // so it's clearly distinguishable from real pending orders on the
+  // admin dashboard instead of sitting there as "Processing" forever.
+  await database.query(
+    `UPDATE orders SET payment_status = 'failed', order_status = 'Cancelled' WHERE id = $1`,
+    [payment.order_id]
   );
 
   res.status(200).json({
