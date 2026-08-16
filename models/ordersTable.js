@@ -9,7 +9,7 @@ export async function createOrdersTable() {
          tax_price DECIMAL(10,2) NOT NULL CHECK (tax_price >= 0),
          shipping_price DECIMAL(10,2) NOT NULL CHECK (shipping_price >= 0),
          order_status VARCHAR(50) DEFAULT 'Processing' CHECK (order_status IN ('Processing', 'Shipped', 'Delivered', 'Cancelled')),
-         payment_method VARCHAR(20) DEFAULT 'whatsapp' CHECK (payment_method IN ('razorpay', 'whatsapp')),
+         payment_method VARCHAR(20) DEFAULT 'razorpay' CHECK (payment_method IN ('razorpay', 'whatsapp')),
          payment_status VARCHAR(30) DEFAULT 'pending_verification' CHECK (payment_status IN ('pending_verification', 'paid', 'failed')),
          razorpay_order_id VARCHAR(100),
          razorpay_payment_id VARCHAR(100),

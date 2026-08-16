@@ -84,6 +84,9 @@ export async function generateRazorpayOrder(orderId, totalPrice) {
     console.log("Saving payment into database...");
 
     try {
+      // FIX: the payments table has no "payment_intent_id" column — this
+      // is leftover from an old Stripe-based design. The actual column is
+      // "razorpay_order_id", which is what this insert should populate.
       const paymentResult = await database.query(
         `
         INSERT INTO payments
@@ -91,7 +94,7 @@ export async function generateRazorpayOrder(orderId, totalPrice) {
           order_id,
           payment_type,
           payment_status,
-          payment_intent_id
+          razorpay_order_id
         )
         VALUES ($1, $2, $3, $4)
         RETURNING *
