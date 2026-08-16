@@ -20,11 +20,11 @@ export async function createShipment(order) {
           phone: order.phone,
           order: order.orderId,
           payment_mode: order.paymentMode,
-          return_pin: "226022",
-          return_city: "Lucknow",
-          return_phone: "9277137837",
-          return_add: "11/5,Sector 11 Vikas Nagar, Lucknow,Uttar Pradesh",
-          return_state: "Uttar Pradesh",
+          return_pin: "110001",
+          return_city: "Delhi",
+          return_phone: "9999999999",
+          return_add: "Your Warehouse Address",
+          return_state: "Delhi",
           return_country: "India",
           products_desc: "Saree",
           hsn_code: "5407",
@@ -46,7 +46,7 @@ export async function createShipment(order) {
         },
       ],
       pickup_location: {
-        name: "VASTRAMAYA 1 B2C",
+        name: "Main Warehouse",
       },
     };
 
