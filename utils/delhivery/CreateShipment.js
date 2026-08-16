@@ -1,6 +1,6 @@
 import axios from "axios";
 import { config } from "dotenv";
-import { getWaybill } from "./getWaybill.js";
+import { getWaybill } from "./getwaybill.js";
 
 config({ path: "./config/config.env" });
 
