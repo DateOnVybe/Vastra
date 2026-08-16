@@ -89,7 +89,10 @@ const Payment = () => {
 
     if (!placeOrder.fulfilled.match(resultAction)) return;
 
-    const { razorpayOrder, key, orderId } = resultAction.payload;
+    // CHANGED: no orderId comes back anymore — no order exists yet, only
+    // a pending Razorpay order + payment record. The real order is only
+    // created after successful verification.
+    const { razorpayOrder, key } = resultAction.payload;
 
     if (!razorpayOrder || !key) {
       console.error("Missing razorpayOrder or key in response:", resultAction.payload);
@@ -113,7 +116,7 @@ const Payment = () => {
       handler: async function (response) {
         // Never trust this callback alone — the backend recomputes the
         // signature from razorpay_order_id + razorpay_payment_id and only
-        // marks the order paid if it genuinely matches.
+        // creates the real order if it genuinely matches.
         const verifyResult = await dispatch(
           verifyRazorpayPayment({
             razorpay_order_id: response.razorpay_order_id,
@@ -126,7 +129,12 @@ const Payment = () => {
           const order = verifyResult.payload?.order;
           navigate(order?.id ? `/order-success/${order.id}` : "/order-success");
         } else {
-          navigate(`/order-failed/${orderId}`);
+          // CHANGED: no real order exists on a failed/rejected verification,
+          // so there's no orderId to route to. Pass the reason via state
+          // instead of a URL param.
+          navigate("/order-failed", {
+            state: { reason: "Payment verification failed." },
+          });
         }
       },
       prefill: {
@@ -138,8 +146,9 @@ const Payment = () => {
       },
       modal: {
         ondismiss: function () {
-          // User closed the Razorpay popup without paying — mark it failed
-          // so it doesn't sit in the DB looking like a legitimate order.
+          // User closed the Razorpay popup without paying — mark the
+          // pending payment failed. No order was ever created for it, so
+          // there's nothing else to clean up.
           dispatch(
             markPaymentFailed({
               razorpay_order_id: razorpayOrder.id,
@@ -159,7 +168,9 @@ const Payment = () => {
           reason: response.error?.description,
         })
       );
-      navigate(`/order-failed/${orderId}`);
+      navigate("/order-failed", {
+        state: { reason: response.error?.description || "Payment failed." },
+      });
     });
     rzp.open();
   };

@@ -1,10 +1,12 @@
 import database from "../database/db.js";
 import Razorpay from "razorpay";
 
-export async function generateRazorpayOrder(orderId, totalPrice) {
+// CHANGED: this now takes the full pending order payload (shipping details,
+// items, computed pricing) instead of an existing orderId — because no
+// order exists yet. The order only gets created once payment is verified.
+export async function generateRazorpayOrder(pendingPayload, totalPrice) {
   try {
     console.log("========== RAZORPAY ==========");
-    console.log("Order ID:", orderId);
     console.log("Received Amount:", totalPrice);
 
     const keyId = process.env.RAZORPAY_KEY_ID;
@@ -20,10 +22,6 @@ export async function generateRazorpayOrder(orderId, totalPrice) {
       throw new Error(
         "Razorpay keys are missing from environment variables."
       );
-    }
-
-    if (!orderId) {
-      throw new Error("Order ID is missing.");
     }
 
     const numericAmount = Number(totalPrice);
@@ -49,10 +47,11 @@ export async function generateRazorpayOrder(orderId, totalPrice) {
       key_secret: keySecret,
     });
 
-    // Must be unique and <= 40 characters
-    const receipt = `rcpt_${String(orderId)
-      .replace(/-/g, "")
-      .slice(0, 30)}`;
+    // Must be unique and <= 40 characters. No orderId to base this on
+    // anymore, so use a random receipt instead.
+    const receipt = `rcpt_${Date.now()}_${Math.random()
+      .toString(36)
+      .slice(2, 8)}`;
 
     const options = {
       amount: amountInPaise,
@@ -78,15 +77,13 @@ export async function generateRazorpayOrder(orderId, totalPrice) {
     console.log("Razorpay Status:", razorpayOrder.status);
 
     // ==========================================
-    // SAVE PAYMENT IN DATABASE
+    // SAVE PENDING PAYMENT IN DATABASE
+    // (no order_id yet — order is created only after verification)
     // ==========================================
 
-    console.log("Saving payment into database...");
+    console.log("Saving pending payment into database...");
 
     try {
-      // FIX: the payments table has no "payment_intent_id" column — this
-      // is leftover from an old Stripe-based design. The actual column is
-      // "razorpay_order_id", which is what this insert should populate.
       const paymentResult = await database.query(
         `
         INSERT INTO payments
@@ -94,20 +91,21 @@ export async function generateRazorpayOrder(orderId, totalPrice) {
           order_id,
           payment_type,
           payment_status,
-          razorpay_order_id
+          razorpay_order_id,
+          pending_payload
         )
-        VALUES ($1, $2, $3, $4)
+        VALUES (NULL, $1, $2, $3, $4)
         RETURNING *
         `,
         [
-          orderId,
           "Online",
           "Pending",
           razorpayOrder.id,
+          JSON.stringify(pendingPayload),
         ]
       );
 
-      console.log("Payment DB record created:");
+      console.log("Pending payment DB record created:");
       console.log(paymentResult.rows[0]);
     } catch (dbError) {
       console.error("========== PAYMENT DATABASE ERROR ==========");

@@ -19,9 +19,6 @@ export const verifyRazorpayPayment = catchAsyncErrors(async (req, res, next) => 
     return next(new ErrorHandler("Payment verification failed.", 400));
   }
 
-  // FIX: this table has no "payment_intent_id" column — the actual column
-  // is "razorpay_order_id". The old query would 500 on every single
-  // verification attempt.
   const paymentResult = await database.query(
     `SELECT * FROM payments WHERE razorpay_order_id = $1`,
     [razorpay_order_id]
@@ -33,20 +30,10 @@ export const verifyRazorpayPayment = catchAsyncErrors(async (req, res, next) => 
 
   const payment = paymentResult.rows[0];
 
-  if (req.user) {
-    const orderCheck = await database.query("SELECT buyer_id FROM orders WHERE id = $1", [
-      payment.order_id,
-    ]);
-    if (orderCheck.rows.length === 0) {
-      return next(new ErrorHandler("Order not found.", 404));
-    }
-    if (orderCheck.rows[0].buyer_id !== req.user.id) {
-      return next(new ErrorHandler("Not authorized for this payment.", 403));
-    }
-  }
-
-  // Idempotency guard — don't redo stock deduction if already verified
-  if (payment.payment_status === "Paid") {
+  // Idempotency guard — if this payment was already verified (and the
+  // real order already created), just return it instead of creating a
+  // second order.
+  if (payment.payment_status === "Paid" && payment.order_id) {
     const existingOrder = await database.query("SELECT * FROM orders WHERE id = $1", [
       payment.order_id,
     ]);
@@ -57,49 +44,105 @@ export const verifyRazorpayPayment = catchAsyncErrors(async (req, res, next) => 
     });
   }
 
-  // FIX: same column name correction, plus now also saving the
-  // razorpay_payment_id and razorpay_signature this table already has
-  // columns for, so the payment record is actually complete.
-  await database.query(
-    `UPDATE payments
-     SET payment_status = 'Paid',
-         razorpay_payment_id = $1,
-         razorpay_signature = $2
-     WHERE razorpay_order_id = $3`,
-    [razorpay_payment_id, razorpay_signature, razorpay_order_id]
-  );
+  const payload = payment.pending_payload;
 
-  // Also sync the orders table's own payment_status column — the
-  // admin dashboard and "My Orders" pages read this directly off the
-  // order row, not the payments table.
+  if (!payload) {
+    return next(new ErrorHandler("No pending order data found for this payment.", 400));
+  }
+
+  if (req.user && payload.buyer_id !== req.user.id) {
+    return next(new ErrorHandler("Not authorized for this payment.", 403));
+  }
+
+  // ==========================================
+  // CREATE THE REAL ORDER NOW — only reachable after signature verification
+  // has passed, so an order only ever exists in the DB for a genuinely
+  // completed payment.
+  // ==========================================
+
   const orderResult = await database.query(
-    `UPDATE orders SET paid_at = NOW(), payment_status = 'paid' WHERE id = $1 RETURNING *`,
-    [payment.order_id]
+    `INSERT INTO orders
+      (buyer_id, total_price, tax_price, shipping_price, payment_method, payment_status, paid_at)
+     VALUES ($1, $2, $3, $4, 'razorpay', 'paid', NOW())
+     RETURNING *`,
+    [payload.buyer_id, payload.total_price, payload.tax_price, payload.shipping_price]
   );
 
-  const orderedItems = await database.query(
-    `SELECT product_id, quantity FROM order_items WHERE order_id = $1`,
-    [payment.order_id]
+  const order = orderResult.rows[0];
+  const orderId = order.id;
+
+  const values = [];
+  const placeholders = [];
+
+  payload.items.forEach((item, index) => {
+    values.push(
+      orderId,
+      item.product_id,
+      item.quantity,
+      item.price,
+      item.image,
+      item.title
+    );
+
+    const offset = index * 6;
+    placeholders.push(
+      `($${offset + 1},$${offset + 2},$${offset + 3},$${offset + 4},$${offset + 5},$${offset + 6})`
+    );
+  });
+
+  await database.query(
+    `INSERT INTO order_items
+      (order_id,product_id,quantity,price,image,title)
+      VALUES ${placeholders.join(",")}`,
+    values
   );
 
-  for (const item of orderedItems.rows) {
+  await database.query(
+    `INSERT INTO shipping_info
+      (order_id,full_name,state,city,country,address,pincode,phone)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [
+      orderId,
+      payload.full_name,
+      payload.state,
+      payload.city,
+      payload.country,
+      payload.address,
+      payload.pincode,
+      payload.phone,
+    ]
+  );
+
+  for (const item of payload.items) {
     await database.query(
       `UPDATE products SET stock = GREATEST(stock - $1, 0) WHERE id = $2`,
       [item.quantity, item.product_id]
     );
   }
 
+  await database.query(
+    `UPDATE payments
+     SET payment_status = 'Paid',
+         order_id = $1,
+         razorpay_payment_id = $2,
+         razorpay_signature = $3,
+         pending_payload = NULL
+     WHERE razorpay_order_id = $4`,
+    [orderId, razorpay_payment_id, razorpay_signature, razorpay_order_id]
+  );
+
   res.status(200).json({
     success: true,
     message: "Payment Verified Successfully",
-    order: orderResult.rows[0],
+    order,
   });
 });
 
 // @desc    Mark a payment as failed/cancelled — called when the Razorpay
 //          popup is dismissed without completing payment, or the
-//          `payment.failed` event fires client-side. Keeps the payment row
-//          from sitting at 'Pending' forever with no record of what happened.
+//          `payment.failed` event fires client-side. Since no order was
+//          ever created for a pending payment, this only needs to update
+//          the payments row itself — nothing to clean up in orders.
 // @route   POST /api/v1/payment/failed
 // @access  Private
 export const markPaymentFailed = catchAsyncErrors(async (req, res, next) => {
@@ -109,7 +152,6 @@ export const markPaymentFailed = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("razorpay_order_id is required.", 400));
   }
 
-  // FIX: same column name correction as above.
   const paymentResult = await database.query(
     `SELECT * FROM payments WHERE razorpay_order_id = $1`,
     [razorpay_order_id]
@@ -120,18 +162,6 @@ export const markPaymentFailed = catchAsyncErrors(async (req, res, next) => {
   }
 
   const payment = paymentResult.rows[0];
-
-  if (req.user) {
-    const orderCheck = await database.query("SELECT buyer_id FROM orders WHERE id = $1", [
-      payment.order_id,
-    ]);
-    if (orderCheck.rows.length === 0) {
-      return next(new ErrorHandler("Order not found.", 404));
-    }
-    if (orderCheck.rows[0].buyer_id !== req.user.id) {
-      return next(new ErrorHandler("Not authorized for this payment.", 403));
-    }
-  }
 
   // Don't overwrite a payment that's already been successfully verified —
   // a late "dismiss" event firing after a fast success shouldn't undo it.
@@ -143,18 +173,11 @@ export const markPaymentFailed = catchAsyncErrors(async (req, res, next) => {
     });
   }
 
-  // FIX: same column name correction.
   await database.query(
-    `UPDATE payments SET payment_status = 'Failed' WHERE razorpay_order_id = $1`,
+    `UPDATE payments
+     SET payment_status = 'Failed', pending_payload = NULL
+     WHERE razorpay_order_id = $1`,
     [razorpay_order_id]
-  );
-
-  // Sync orders.payment_status too, and mark order_status as 'Cancelled'
-  // so it's clearly distinguishable from real pending orders on the
-  // admin dashboard instead of sitting there as "Processing" forever.
-  await database.query(
-    `UPDATE orders SET payment_status = 'failed', order_status = 'Cancelled' WHERE id = $1`,
-    [payment.order_id]
   );
 
   res.status(200).json({

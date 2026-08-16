@@ -6,7 +6,10 @@ export async function createPaymentsTable() {
       CREATE TABLE IF NOT EXISTS payments (
         id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
 
-        order_id UUID NOT NULL UNIQUE,
+        -- Nullable now: a payments row is created the moment a Razorpay
+        -- order is generated, but the real order (and this FK) only gets
+        -- filled in once payment is verified successfully.
+        order_id UUID UNIQUE,
 
         payment_type VARCHAR(20) NOT NULL
           CHECK (payment_type IN ('Online')),
@@ -19,6 +22,11 @@ export async function createPaymentsTable() {
         razorpay_payment_id VARCHAR(255) UNIQUE,
 
         razorpay_signature VARCHAR(500),
+
+        -- Holds shipping details + cart items + computed pricing until the
+        -- payment is verified, at which point the real order is created
+        -- from this data.
+        pending_payload JSONB,
 
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 

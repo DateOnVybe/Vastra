@@ -1,12 +1,11 @@
 import ErrorHandler from "../middlewares/errorMiddleware.js";
 import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import database from "../database/db.js";
-// import { generatePaymentIntent } from "../utils/generatePaymentIntent.js";
 import { generateRazorpayOrder } from "../utils/generateRazorpayOrder.js";
 
 export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
   try {
-    console.log("========== NEW ORDER ==========");
+    console.log("========== NEW ORDER (PENDING PAYMENT) ==========");
     console.log("BODY:", req.body);
     console.log("USER:", req.user);
 
@@ -57,10 +56,12 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
     console.log("PRODUCTS:", products);
 
     let total_price = 0;
-    const values = [];
-    const placeholders = [];
+    // CHANGED: instead of building INSERT placeholders for order_items right
+    // away, we just collect the priced line items — they get inserted for
+    // real only after payment is verified.
+    const pricedItems = [];
 
-    items.forEach((item, index) => {
+    items.forEach((item) => {
       const product = products.find((p) => p.id === item.product.id);
 
       if (!product) {
@@ -70,24 +71,15 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
       const itemTotal = product.price * item.quantity;
       total_price += itemTotal;
 
-      values.push(
-        null,
-        product.id,
-        item.quantity,
-        product.price,
-        item.product.images?.[0]?.url || "",
-        product.name
-      );
-
-      const offset = index * 6;
-
-      placeholders.push(
-        `($${offset + 1},$${offset + 2},$${offset + 3},$${offset + 4},$${offset + 5},$${offset + 6})`
-      );
+      pricedItems.push({
+        product_id: product.id,
+        quantity: item.quantity,
+        price: product.price,
+        image: item.product.images?.[0]?.url || "",
+        title: product.name,
+      });
     });
 
-    // FIX: matches the checkout page's actual rates — 10% discount applied
-    // to the subtotal first, then 5% tax on the discounted amount.
     const discount_rate = 0.10;
     const tax_rate = 0.05;
 
@@ -96,97 +88,60 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
     const tax_price = Math.round(discounted_subtotal * tax_rate * 100) / 100;
     const shipping_price = 99;
 
-    total_price = Math.round((discounted_subtotal + tax_price + shipping_price) * 100) / 100;
+    const final_total =
+      Math.round((discounted_subtotal + tax_price + shipping_price) * 100) / 100;
 
-    console.log("TOTAL:", total_price);
+    console.log("TOTAL:", final_total);
 
-    const orderResult = await database.query(
-      `INSERT INTO orders (buyer_id,total_price,tax_price,shipping_price)
-       VALUES ($1,$2,$3,$4)
-       RETURNING *`,
-      [req.user.id, total_price, tax_price, shipping_price]
-    );
-
-    console.log("ORDER:", orderResult.rows[0]);
-
-    const orderId = orderResult.rows[0].id;
-
-    for (let i = 0; i < values.length; i += 6) {
-      values[i] = orderId;
-    }
-
-    await database.query(
-      `INSERT INTO order_items
-      (order_id,product_id,quantity,price,image,title)
-      VALUES ${placeholders.join(",")}`,
-      values
-    );
-
-    await database.query(
-      `INSERT INTO shipping_info
-      (order_id,full_name,state,city,country,address,pincode,phone)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
-      [
-        orderId,
-        full_name,
-        state,
-        city,
-        country,
-        address,
-        pincode,
-        phone,
-      ]
-    );
+    // CHANGED: nothing is written to orders/order_items/shipping_info here.
+    // Everything needed to create the real order later is bundled into one
+    // payload and handed to Razorpay's order-creation step, which stores it
+    // on the payments row until verification succeeds.
+    const pendingPayload = {
+      buyer_id: req.user.id,
+      full_name,
+      state,
+      city,
+      country,
+      address,
+      pincode,
+      phone,
+      items: pricedItems,
+      total_price: final_total,
+      tax_price,
+      shipping_price,
+    };
 
     console.log("Creating Razorpay Order...");
 
     const paymentResponse = await generateRazorpayOrder(
-      orderId,
-      total_price
+      pendingPayload,
+      final_total
     );
 
     console.log("RAZORPAY RESPONSE:", paymentResponse);
 
     if (!paymentResponse.success) {
-      console.error(
-        "RAZORPAY ORDER CREATION FAILED:",
-        paymentResponse.message
-      );
-
-      return next(
-        new ErrorHandler(
-          paymentResponse.message || "Razorpay order creation failed.",
-          500
-        )
-      );
+      return next(new ErrorHandler("Payment failed", 500));
     }
-
-    // FIX: the Razorpay order id was generated but never linked back to
-    // the order row, so orders and Razorpay orders had no way to be
-    // reconciled later.
-    await database.query(
-      `UPDATE orders SET razorpay_order_id = $1 WHERE id = $2`,
-      [paymentResponse.order.id, orderId]
-    );
 
     return res.status(200).json({
       success: true,
-      message: "Order created successfully.",
+      message: "Razorpay order created. Complete payment to place your order.",
       razorpayOrder: paymentResponse.order,
       key: process.env.RAZORPAY_KEY_ID,
-      total_price,
-      orderId,
+      total_price: final_total,
     });
   } catch (err) {
-    console.error("========== ERROR ==========");
-    console.error(err);
-    console.error(err.stack);
+  console.error("========== ERROR ==========");
+  console.error(err);
+  console.error(err.stack);
 
-    return res.status(500).json({
-      success: false,
-      message: err.message,
-    });
-  }
+  return res.status(500).json({
+    success: false,
+    message: err.message,
+  });
+}
 });
 
 export const fetchSingleOrder = catchAsyncErrors(async (req, res, next) => {
@@ -338,10 +293,9 @@ export const updateOrderStatus = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// NEW: marks an order as paid. Use this for your WhatsApp-manual-verification
-// flow — call it once you've confirmed the payment on WhatsApp (can be wired
-// to an admin action, or auto-called by the "I have completed the payment"
-// button while you're in testing mode).
+// Still useful as a manual admin override, but with Razorpay-only checkout
+// now creating orders exclusively via verified payment, this should rarely
+// be needed in practice.
 export const confirmOrderPayment = catchAsyncErrors(async (req, res, next) => {
   const { orderId } = req.params;
 
