@@ -2,6 +2,7 @@ import crypto from "crypto";
 import database from "../database/db.js";
 import ErrorHandler from "../middlewares/errorMiddleware.js";
 import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
+import { createShipmentForOrder } from "../utils/createOrderShipment.js";
 
 export const verifyRazorpayPayment = catchAsyncErrors(async (req, res, next) => {
   const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
@@ -130,6 +131,15 @@ export const verifyRazorpayPayment = catchAsyncErrors(async (req, res, next) => 
      WHERE razorpay_order_id = $4`,
     [orderId, razorpay_payment_id, razorpay_signature, razorpay_order_id]
   );
+
+  // NEW: create the Delhivery shipment automatically now that payment is
+  // confirmed. This never throws or blocks the response below — the
+  // customer's payment already succeeded, so a shipping API hiccup must
+  // not affect that. On failure it just logs and leaves the order at its
+  // default 'pending' shipping_status for manual handling.
+  createShipmentForOrder(orderId, payload).catch((err) => {
+    console.error(`Shipment creation crashed for order ${orderId}:`, err);
+  });
 
   res.status(200).json({
     success: true,

@@ -61,7 +61,9 @@ export async function createShipment(order) {
       }
     );
 
-    return response.data;
+    // FIX: waybill was generated above but never returned — the calling
+    // code needs it to save tracking_number into the orders table.
+    return { ...response.data, waybill };
   } catch (error) {
     console.error("❌ Shipment Creation Failed");
 
