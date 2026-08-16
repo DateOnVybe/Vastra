@@ -1,7 +1,7 @@
 import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import ErrorHandler from "../middlewares/errorMiddleware.js";
 import database from "../database/db.js";
-import { generateDelhiveryShipment } from "../utils/generateDelhiveryShipment.js";
+import { createShipment as createDelhiveryShipment } from "../utils/delhivery/CreateShipment.js";
 
 // Ordered list of the "happy path" statuses — used to know what "next" means
 // and to stop an admin from moving a shipment backward by mistake.
@@ -53,27 +53,45 @@ export const createShipment = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Shipment already created for this order.", 400));
   }
 
-  const shippingInfo = {
-    full_name: order.full_name,
-    phone: order.phone,
+  // FIX: this endpoint had no way to know shipment quantity — order_items
+  // was never queried. Summing it here now.
+  const itemsResult = await database.query(
+    `SELECT COALESCE(SUM(quantity), 1) AS total_quantity FROM order_items WHERE order_id = $1`,
+    [orderId]
+  );
+  const totalQuantity = Number(itemsResult.rows[0].total_quantity) || 1;
+
+  // FIX: mapped to the field names your real createShipment() expects —
+  // the deleted generateDelhiveryShipment.js used different field names
+  // (full_name/address/etc as a separate shippingInfo object).
+  const delhiveryOrder = {
+    customerName: order.full_name,
     address: order.address,
+    pincode: order.pincode,
     city: order.city,
     state: order.state,
-    country: order.country,
-    pincode: order.pincode,
+    phone: order.phone,
+    orderId,
+    paymentMode: "Prepaid", // site is Razorpay-only
+    amount: order.total_price,
+    quantity: totalQuantity,
   };
 
-  const shipmentResponse = await generateDelhiveryShipment(order, shippingInfo);
-
-  if (!shipmentResponse.success) {
-    console.error("DELHIVERY SHIPMENT FAILED:", shipmentResponse.error);
+  // FIX: createShipment() throws on failure rather than returning
+  // { success: false } like the old util did — wrap in try/catch to keep
+  // the same specific error messaging this endpoint had before.
+  let shipmentResponse;
+  try {
+    shipmentResponse = await createDelhiveryShipment(delhiveryOrder);
+  } catch (error) {
+    console.error("DELHIVERY SHIPMENT FAILED:", error?.response?.data || error.message);
     return next(new ErrorHandler("Failed to create Delhivery shipment.", 500));
   }
 
-  const waybill = shipmentResponse.data?.packages?.[0]?.waybill;
+  const waybill = shipmentResponse?.waybill;
 
   if (!waybill) {
-    console.error("DELHIVERY RESPONSE MISSING WAYBILL:", shipmentResponse.data);
+    console.error("DELHIVERY RESPONSE MISSING WAYBILL:", shipmentResponse);
     return next(new ErrorHandler("Delhivery did not return a waybill number.", 500));
   }
 
