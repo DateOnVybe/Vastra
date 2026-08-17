@@ -49,18 +49,46 @@ const ProductDetail = () => {
     navigate("/payment");
   };
 
-  const handleCopyURL = () => {
-    const currentURL = window.location.href;
-    navigator.clipboard
-      .writeText(currentURL)
-      .then(() => {
-        toast.success("Link copied to clipboard!");
-      })
-      .catch((error) => {
-        console.error("Failed to copy URL:", error);
-        toast.error("Couldn't copy the link. Please try again.");
+const handleShare = async () => {
+  const currentURL = window.location.href;
+  const title = document.title || "Vastramaya";
+  const text = `Check this out on Vastramaya!`;
+
+  // Mobile / supported browsers
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: title,
+        text: text,
+        url: currentURL,
       });
+
+      return;
+    } catch (error) {
+      // User cancelled sharing
+      console.log("Share cancelled");
+    }
+  }
+
+  // Desktop fallback
+  const encodedURL = encodeURIComponent(currentURL);
+  const encodedText = encodeURIComponent(`${text}\n${currentURL}`);
+
+  const socialLinks = {
+    whatsapp: `https://wa.me/?text=${encodedText}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedURL}`,
+    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+      text
+    )}&url=${encodedURL}`,
+    telegram: `https://t.me/share/url?url=${encodedURL}&text=${encodeURIComponent(
+      text
+    )}`,
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedURL}`,
   };
+
+  // Open the social sharing options
+  window.open(socialLinks.whatsapp, "_blank");
+};
 
   const handleMouseMove = (e) => {
     if (!imageRef.current) return;
