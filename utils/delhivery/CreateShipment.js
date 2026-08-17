@@ -50,13 +50,13 @@ export async function createShipment(order) {
       },
     };
 
-   const response = await axios.post(
+    const response = await axios.post(
       `${process.env.DELHIVERY_BASE_URL}/api/cmu/create.json`,
-      shipment,
+      `format=json&data=${JSON.stringify(shipment)}`,
       {
         headers: {
           Authorization: `Token ${process.env.DELHIVERY_TOKEN}`,
-          "Content-Type": "application/json",
+          "Content-Type": "application/x-www-form-urlencoded",
         },
       }
     );
