@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Filter, Package, Truck, CheckCircle, XCircle, ClipboardList } from "lucide-react";
+import { Filter, Package, Truck, CheckCircle, XCircle, ClipboardList, ExternalLink } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, Link, Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { fetchMyOrders } from "../store/slices/orderSlice";
 
-const STATUS_OPTIONS = ["all", "placed", "confirmed", "shipped", "delivered", "cancelled"];
+// FIX: these now match the CHECK constraint on orders.order_status exactly
+// ('Processing','Shipped','Delivered','Cancelled') — the old lowercase
+// values ('placed','confirmed', etc.) don't exist in the DB, so every
+// filter chip and status badge was silently mismatching.
+const STATUS_OPTIONS = ["all", "Processing", "Shipped", "Delivered", "Cancelled"];
 
 const money = (n) =>
   `₹${Number(n || 0).toLocaleString("en-IN", {
@@ -23,15 +27,13 @@ const formatDate = (iso) => {
 
 const getStatusIcon = (status) => {
   switch (status) {
-    case "placed":
+    case "Processing":
       return <ClipboardList size={16} className="text-[#5B564E]" />;
-    case "confirmed":
-      return <Package size={16} className="text-[#8A6D1F]" />;
-    case "shipped":
+    case "Shipped":
       return <Truck size={16} className="text-[#3E6B8A]" />;
-    case "delivered":
+    case "Delivered":
       return <CheckCircle size={16} className="text-[#3E7A4E]" />;
-    case "cancelled":
+    case "Cancelled":
       return <XCircle size={16} className="text-[#8B1E3F]" />;
     default:
       return <Package size={16} className="text-[#5B564E]" />;
@@ -39,11 +41,10 @@ const getStatusIcon = (status) => {
 };
 
 const STATUS_STYLES = {
-  placed: "bg-[#8C8577]/10 text-[#5B564E]",
-  confirmed: "bg-[#D4AF37]/15 text-[#8A6D1F]",
-  shipped: "bg-[#3E6B8A]/10 text-[#3E6B8A]",
-  delivered: "bg-[#3E7A4E]/10 text-[#3E7A4E]",
-  cancelled: "bg-[#8B1E3F]/10 text-[#8B1E3F]",
+  Processing: "bg-[#8C8577]/10 text-[#5B564E]",
+  Shipped: "bg-[#3E6B8A]/10 text-[#3E6B8A]",
+  Delivered: "bg-[#3E7A4E]/10 text-[#3E7A4E]",
+  Cancelled: "bg-[#8B1E3F]/10 text-[#8B1E3F]",
 };
 
 const Orders = () => {
@@ -52,7 +53,6 @@ const Orders = () => {
   const { myOrders, fetchingOrders } = useSelector((state) => state.order);
   const { authUser } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (authUser) {
@@ -128,8 +128,7 @@ const Orders = () => {
             {filteredOrders.map((order) => (
               <div
                 key={order.id}
-                onClick={() => navigate(`/orders/${order.id}`)}
-                className="bg-white border border-[#EFE8DA] rounded-2xl p-5 cursor-pointer hover:border-[#8B1E3F]/30 transition-colors"
+                className="bg-white border border-[#EFE8DA] rounded-2xl p-5"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -137,10 +136,16 @@ const Orders = () => {
                       {getStatusIcon(order.order_status)}
                     </span>
                     <div>
-                      <p className="text-sm font-medium text-[#2A2420]">#{order.order_number}</p>
+                      {/* FIX: order_number doesn't exist in the schema —
+                          falls back to a shortened id, same pattern used
+                          on the admin dashboard. */}
+                      <p className="text-sm font-medium text-[#2A2420]">
+                        #{order.id?.slice(0, 8)}
+                      </p>
                       <p className="text-xs text-[#8C8577] mt-0.5">
                         Placed {formatDate(order.created_at)} · {order.order_items?.length || 0} item
                         {order.order_items?.length === 1 ? "" : "s"}
+                        {order.payment_method === "cod" && " · Cash on Delivery"}
                       </p>
                     </div>
                   </div>
@@ -155,6 +160,19 @@ const Orders = () => {
                     <p className="text-sm font-semibold text-[#2A2420] mt-2">
                       {money(order.total_price)}
                     </p>
+                    {order.tracking_url && (
+                      <a
+                        href={order.tracking_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#8B1E3F]
+                          hover:text-[#6E1731] mt-2 transition-colors"
+                      >
+                        Track Order
+                        <ExternalLink size={11} />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
