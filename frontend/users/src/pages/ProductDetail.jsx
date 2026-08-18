@@ -49,7 +49,7 @@ const ProductDetail = () => {
     navigate("/payment");
   };
 
-const handleShare = async () => {
+const handleCopyURL= async () => {
   const currentURL = window.location.href;
   const title = document.title || "Vastramaya";
   const text = `Check this out on Vastramaya!`;

@@ -188,6 +188,9 @@ GROUP BY o.id, s.id;
   });
 });
 
+// REPLACE your existing fetchMyOrders function in orderController.js with
+// this one. Only the WHERE clause changed — everything else identical.
+
 export const fetchMyOrders = catchAsyncErrors(async (req, res, next) => {
   const result = await database.query(
     `
@@ -216,7 +219,7 @@ json_build_object(
  FROM orders o
  LEFT JOIN order_items oi ON o.id = oi.order_id
  LEFT JOIN shipping_info s ON o.id = s.order_id
-WHERE o.buyer_id = $1 AND o.paid_at IS NOT NULL
+WHERE o.buyer_id = $1 AND (o.paid_at IS NOT NULL OR o.payment_method = 'cod')
 GROUP BY o.id, s.id
         `,
     [req.user.id]
