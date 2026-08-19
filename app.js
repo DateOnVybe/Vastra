@@ -15,7 +15,7 @@ import passport from "./config/passport.js";
 import shippingRouter from "./router/shippingRoutes.js";
 import paymentRouter from "./router/paymentRoutes.js";
 import whatsappRouter from "./router/whatsappRouter.js";
-
+import sitemapRouter from "./router/sitemapRoutes.js";
 console.log("GOOGLE_CLIENT_ID:", process.env.GOOGLE_CLIENT_ID);
 console.log("GOOGLE_CLIENT_SECRET:", process.env.GOOGLE_CLIENT_SECRET);
 console.log("GOOGLE_CALLBACK_URL:", process.env.GOOGLE_CALLBACK_URL);
@@ -100,7 +100,7 @@ app.use(
 //     res.status(200).send({ received: true });
 //   }
 // );
-
+app.use("/", sitemapRouter);
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

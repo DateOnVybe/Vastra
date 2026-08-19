@@ -60,8 +60,7 @@ export default function ContactPage() {
       <section className="container-luxe py-16 md:py-24 grid lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-16">
         <motion.form
           initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           onSubmit={onSubmit}
           className="luxe-card p-6 md:p-10 space-y-5"
@@ -127,8 +126,7 @@ export default function ContactPage() {
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.15 }}
           className="space-y-6"
         >
