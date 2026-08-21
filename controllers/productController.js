@@ -317,7 +317,7 @@ export const postProductReview = catchAsyncErrors(async (req, res, next) => {
   `;
 
   const { rows } = await database.query(purchasheCheckQuery, [
-    req.user.id,
+    req.user_id.id,
     productId,
   ]);
 

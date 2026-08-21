@@ -11,7 +11,7 @@ import {
 import { useState } from "react";
 import PageHero from "../components/common/PageHero";
 
-const ADMIN_EMAIL = "vermaansh30122005@gmail.com";
+const ADMIN_EMAIL = "info.vastramaya@gmail.com";
 
 export default function ContactPage() {
   const navigate = useNavigate();
