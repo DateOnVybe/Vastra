@@ -339,7 +339,7 @@ export const postProductReview = catchAsyncErrors(async (req, res, next) => {
     `
     SELECT * FROM reviews WHERE product_id = $1 AND user_id = $2
     `,
-    [productId, req.user.id]
+    [productId, req.user_id.id]
   );
 
   let review;
@@ -347,12 +347,12 @@ export const postProductReview = catchAsyncErrors(async (req, res, next) => {
   if (isAlreadyReviewed.rows.length > 0) {
     review = await database.query(
       "UPDATE reviews SET rating = $1, comment = $2 WHERE product_id = $3 AND user_id = $4 RETURNING *",
-      [rating, comment, productId, req.user.id]
+      [rating, comment, productId, req.user_id.id]
     );
   } else {
     review = await database.query(
       "INSERT INTO reviews (product_id, user_id, rating, comment) VALUES ($1, $2, $3, $4) RETURNING *",
-      [productId, req.user.id, rating, comment]
+      [productId, req.user_.id, rating, comment]
     );
   }
 
