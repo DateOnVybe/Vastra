@@ -44,7 +44,7 @@ const ProductCard = ({ product }) => {
             )}
             {isTopRated && (
               <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#8B1E3F] text-white">
-                Top Rated
+                Best Seller
               </span>
             )}
           </div>

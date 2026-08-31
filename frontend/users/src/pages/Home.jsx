@@ -5,11 +5,25 @@ import ProductSlider from "../components/Home/ProductSlider";
 import FeatureSection from "../components/Home/FeatureSection";
 import NewsletterSection from "../components/Home/NewsletterSection";
 import { useSelector } from "react-redux";
-
+import { useEffect } from "react";
 const Index = () => {
   const { topRatedProducts, newProducts } = useSelector(
     (state) => state.product
   );
+  useEffect(() => {
+  if (window.location.hash === "#best-sellers") {
+    const element = document.getElementById("best-sellers");
+
+    if (element) {
+      setTimeout(() => {
+        element.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 100);
+    }
+  }
+}, []);
   return (
     <div className="min-h-screen">
       <HeroSlider />
@@ -20,6 +34,7 @@ const Index = () => {
         )}
         {topRatedProducts.length > 0 && (
           <ProductSlider
+            id="best-sellers"
             title="Top Rated Products"
             products={topRatedProducts}
           />
