@@ -24,6 +24,13 @@ export async function createProductsTable() {
       ADD COLUMN IF NOT EXISTS specifications JSONB DEFAULT '[]'::JSONB,
       ADD COLUMN IF NOT EXISTS care JSONB DEFAULT '[]'::JSONB;
     `);
+
+     await database.query(`
+      ALTER TABLE products
+      ADD COLUMN IF NOT EXISTS discount_percent DECIMAL(5,2) NOT NULL DEFAULT 10;
+     
+    `);
+
   } catch (error) {
     console.error("❌ Failed To Create Products Table.", error);
     process.exit(1);
