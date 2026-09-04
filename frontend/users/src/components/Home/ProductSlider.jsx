@@ -7,7 +7,7 @@ import { addToCart } from "../../store/slices/cartSlice";
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
-const ProductSlider = ({ title, products,id}) => {
+const ProductSlider = ({ title, products }) => {
   const scrollRef = useRef(null);
   const dispatch = useDispatch();
 
@@ -92,7 +92,7 @@ const ProductSlider = ({ title, products,id}) => {
                       )}
                       {isTopRated && (
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#8B1E3F] text-white">
-                          Top Rated
+                         Best Seller
                         </span>
                       )}
                     </div>
