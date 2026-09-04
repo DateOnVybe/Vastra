@@ -4,7 +4,7 @@ import { Mail, Phone, MapPin, Instagram, Facebook, Youtube, ArrowUp } from "luci
 const FOOTER_LINKS = {
   shop: [
     // { name: "New Arrivals", path: "/new-arrivals" },
-    { name: "Best Sellers", path: "/best-sellers" },
+    { name: "Top Rated Product", path: "/" },
     // { name: "Bridal", path: "/bridal" },
     // { name: "Festival", path: "/festival" },
     // { name: "Track Order", path: "/track-order" },
