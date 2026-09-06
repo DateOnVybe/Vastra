@@ -138,10 +138,10 @@ const handleCopyURL= async () => {
   const activeImage = images[selectedImage]?.url || images[0]?.url;
 
 const originalPrice = Number(product.price || 0);
-const discountPercent = Number(product.discount_percent ?? 10);
 
-const discountedPrice =
-  originalPrice - (originalPrice * discountPercent) / 100;
+const discountAmount = Number(product.discount_amount || 0);
+
+const discountedPrice = originalPrice - discountAmount;
 
   return (
     <div className="min-h-screen bg-[#FBF8F3]">
@@ -229,7 +229,7 @@ const discountedPrice =
             <div className="flex items-center gap-2.5 mt-5">
               <span className="text-sm text-[#A79E8E] line-through">{money(originalPrice)}</span>
               <span className="text-xs font-semibold text-[#3E7A4E] bg-[#3E7A4E]/10 px-2 py-0.5 rounded-full">
-                {discountPercent}% OFF
+               {money(discountAmount)} OFF
               </span>
             </div>
             <p className="text-2xl font-bold text-[#2A2420] mt-1">{money(discountedPrice)}</p>

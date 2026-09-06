@@ -57,17 +57,36 @@ const CreateProductModal = () => {
 
   const close = () => dispatch(toggleCreateProductModal());
 
-  const handleImageChange = (e) => {
-    setFormData({ ...formData, images: Array.from(e.target.files) });
-  };
+const handleImageChange = (e) => {
+  const newImages = Array.from(e.target.files);
 
-  const removeImage = (index) => {
-    setFormData({
-      ...formData,
-      images: formData.images.filter((_, i) => i !== index),
-    });
-  };
+  setFormData((prev) => ({
+    ...prev,
+    images: [...prev.images, ...newImages],
+  }));
 
+  // Allow selecting the same file again
+  e.target.value = "";
+};
+
+const removeImage = (index) => {
+  setFormData((prev) => ({
+    ...prev,
+    images: prev.images.filter((_, i) => i !== index),
+  }));
+};
+
+const setMainImage = (index) => {
+  setFormData((prev) => {
+    const images = [...prev.images];
+    const [selectedImage] = images.splice(index, 1);
+
+    return {
+      ...prev,
+      images: [selectedImage, ...images],
+    };
+  });
+};
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -210,6 +229,14 @@ const CreateProductModal = () => {
                       alt=""
                       className="w-16 h-16 rounded-lg object-cover border border-[#EFE8DA]"
                     />
+                       {i === 0 && (
+            <span
+              className="absolute top-2 left-2 bg-[#8B1E3F] text-white
+                text-[10px] font-semibold px-2 py-1 rounded-full"
+            >
+              Main Image
+            </span>
+          )}
                     <button
                       type="button"
                       onClick={() => removeImage(i)}
@@ -219,6 +246,29 @@ const CreateProductModal = () => {
                     >
                       <Trash2 size={10} />
                     </button>
+
+                              {/* Set as main */}
+          {i !== 0 && (
+            <button
+              type="button"
+              onClick={() => setMainImage(i)}
+              className="absolute bottom-2 left-2 right-2
+                bg-white/90 text-[#2A2420] text-xs font-medium
+                py-1.5 rounded-md opacity-0 group-hover:opacity-100
+                hover:bg-white transition"
+            >
+              Set as Main
+            </button>
+          )}
+
+          {/* Image number */}
+          <span
+            className="absolute bottom-2 right-2 bg-black/60 text-white
+              text-[10px] px-1.5 py-0.5 rounded"
+          >
+            {i + 1}
+          </span>
+
                   </div>
                 ))}
               </div>

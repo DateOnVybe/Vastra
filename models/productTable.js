@@ -24,12 +24,20 @@ export async function createProductsTable() {
       ADD COLUMN IF NOT EXISTS specifications JSONB DEFAULT '[]'::JSONB,
       ADD COLUMN IF NOT EXISTS care JSONB DEFAULT '[]'::JSONB;
     `);
-
-     await database.query(`
+      
+    await database.query(`
       ALTER TABLE products
-      ADD COLUMN IF NOT EXISTS discount_percent DECIMAL(5,2) NOT NULL DEFAULT 10;
-     
+      ADD COLUMN IF NOT EXISTS discount_amount DECIMAL(10,2)
+      NOT NULL DEFAULT 200
+      CHECK (discount_amount >= 0);
     `);
+
+    // Remove old percentage-based discount
+    await database.query(`
+      ALTER TABLE products
+      DROP COLUMN IF EXISTS discount_percent;
+    `);
+
 
   } catch (error) {
     console.error("❌ Failed To Create Products Table.", error);
