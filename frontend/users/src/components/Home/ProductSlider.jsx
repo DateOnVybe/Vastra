@@ -7,7 +7,7 @@ import { addToCart } from "../../store/slices/cartSlice";
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
-const ProductSlider = ({ title, products }) => {
+const ProductSlider = ({ title, products, id }) => {
   const scrollRef = useRef(null);
   const dispatch = useDispatch();
 
@@ -23,13 +23,13 @@ const ProductSlider = ({ title, products }) => {
   const handleAddToCart = (product, e) => {
     e.preventDefault();
     e.stopPropagation();
-    dispatch(addToCart({product, quantity:1}));
+    dispatch(addToCart({ product, quantity: 1 }));
   };
 
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-16 bg-[#FBF8F3]"   id={id}>
+    <section className="py-12 md:py-16 bg-[#FBF8F3]" id={id}>
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
