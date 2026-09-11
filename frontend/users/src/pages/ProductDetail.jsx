@@ -6,14 +6,13 @@ import { Star, ShoppingCart, Heart, Share2, Plus, Minus, ZoomIn, ShoppingBag } f
 import ReviewsContainer from "../components/Products/ReviewsContainer";
 import { fetchProductDetails } from "../store/slices/productSlice";
 import { addToCart } from "../store/slices/cartSlice";
+import { getDiscountedPrice } from "../utils/pricing";
 
 const money = (n) =>
      `₹${Number(n || 0).toLocaleString("en-IN", {
        minimumFractionDigits: 2,
        maximumFractionDigits: 2,
      })}`;
-
-
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -28,7 +27,6 @@ const ProductDetail = () => {
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
 
-  // Zoom state
   const [isZooming, setIsZooming] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 0, y: 0 });
   const imageRef = useRef(null);
@@ -49,46 +47,33 @@ const ProductDetail = () => {
     navigate("/payment");
   };
 
-const handleCopyURL= async () => {
-  const currentURL = window.location.href;
-  const title = document.title || "Vastramaya";
-  const text = `Check this out on Vastramaya!`;
+  const handleCopyURL = async () => {
+    const currentURL = window.location.href;
+    const title = document.title || "Vastramaya";
+    const text = `Check this out on Vastramaya!`;
 
-  // Mobile / supported browsers
-  if (navigator.share) {
-    try {
-      await navigator.share({
-        title: title,
-        text: text,
-        url: currentURL,
-      });
-
-      return;
-    } catch (error) {
-      // User cancelled sharing
-      console.log("Share cancelled");
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url: currentURL });
+        return;
+      } catch (error) {
+        console.log("Share cancelled");
+      }
     }
-  }
 
-  // Desktop fallback
-  const encodedURL = encodeURIComponent(currentURL);
-  const encodedText = encodeURIComponent(`${text}\n${currentURL}`);
+    const encodedURL = encodeURIComponent(currentURL);
+    const encodedText = encodeURIComponent(`${text}\n${currentURL}`);
 
-  const socialLinks = {
-    whatsapp: `https://wa.me/?text=${encodedText}`,
-    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedURL}`,
-    twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-      text
-    )}&url=${encodedURL}`,
-    telegram: `https://t.me/share/url?url=${encodedURL}&text=${encodeURIComponent(
-      text
-    )}`,
-    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedURL}`,
+    const socialLinks = {
+      whatsapp: `https://wa.me/?text=${encodedText}`,
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedURL}`,
+      twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodedURL}`,
+      telegram: `https://t.me/share/url?url=${encodedURL}&text=${encodeURIComponent(text)}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedURL}`,
+    };
+
+    window.open(socialLinks.whatsapp, "_blank");
   };
-
-  // Open the social sharing options
-  window.open(socialLinks.whatsapp, "_blank");
-};
 
   const handleMouseMove = (e) => {
     if (!imageRef.current) return;
@@ -98,7 +83,6 @@ const handleCopyURL= async () => {
     setZoomPos({ x, y });
   };
 
-  // Loading state
   if (loading && !product) {
     return (
       <div className="min-h-screen bg-[#FBF8F3] max-w-7xl mx-auto px-4 md:px-6 py-10">
@@ -114,7 +98,6 @@ const handleCopyURL= async () => {
     );
   }
 
-  // Not found state
   if (!loading && !product?.id) {
     return (
       <div className="min-h-screen bg-[#FBF8F3] flex items-center justify-center text-center px-4">
@@ -137,11 +120,7 @@ const handleCopyURL= async () => {
   const colors = product.colors || [];
   const activeImage = images[selectedImage]?.url || images[0]?.url;
 
-const originalPrice = Number(product.price || 0);
-
-const discountAmount = Number(product.discount_amount || 0);
-
-const discountedPrice = originalPrice - discountAmount;
+  const { originalPrice, discountedPrice, discountLabel } = getDiscountedPrice(product);
 
   return (
     <div className="min-h-screen bg-[#FBF8F3]">
@@ -229,7 +208,7 @@ const discountedPrice = originalPrice - discountAmount;
             <div className="flex items-center gap-2.5 mt-5">
               <span className="text-sm text-[#A79E8E] line-through">{money(originalPrice)}</span>
               <span className="text-xs font-semibold text-[#3E7A4E] bg-[#3E7A4E]/10 px-2 py-0.5 rounded-full">
-               {money(discountAmount)} OFF
+                {discountLabel}
               </span>
             </div>
             <p className="text-2xl font-bold text-[#2A2420] mt-1">{money(discountedPrice)}</p>
@@ -274,14 +253,6 @@ const discountedPrice = originalPrice - discountAmount;
                 </button>
               </div>
 
-              {/* <button
-                aria-label="Add to wishlist"
-                
-                className="w-11 h-11 flex items-center justify-center rounded-full border border-[#E7DFD1]
-                  text-[#5B564E] hover:text-[#8B1E3F] hover:border-[#8B1E3F]/40 transition"
-              >
-                <Heart size={17} />
-              </button> */}
               <button
                 onClick={handleCopyURL}
                 aria-label="Share"

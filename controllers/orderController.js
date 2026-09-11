@@ -4,6 +4,22 @@ import database from "../database/db.js";
 import { generateRazorpayOrder } from "../utils/generateRazorpayOrder.js";
 import { createShipmentForOrder } from "../utils/createOrderShipment.js";
 
+// ---- Shared discount rules — must match frontend's src/utils/pricing.js ----
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const NEW_ARRIVAL_DISCOUNT_PERCENT = 10;
+const FLAT_DISCOUNT_AMOUNT = 300;
+
+function getDiscountedUnitPrice(product) {
+  const price = Number(product.price);
+  const isNew = Date.now() - new Date(product.created_at).getTime() < THIRTY_DAYS_MS;
+
+  if (isNew) {
+    const discount = (price * NEW_ARRIVAL_DISCOUNT_PERCENT) / 100;
+    return Math.round((price - discount) * 100) / 100;
+  }
+  return Math.max(Math.round((price - FLAT_DISCOUNT_AMOUNT) * 100) / 100, 0);
+}
+// -----------------------------------------------------------------------
 
 export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
   try {
@@ -50,17 +66,16 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
 
     console.log("PRODUCT IDS:", productIds);
 
+    // CHANGED: added created_at — needed to determine new-arrival vs old
+    // product for the correct discount rule.
     const { rows: products } = await database.query(
-      `SELECT id, price, stock, name FROM products WHERE id = ANY($1::uuid[])`,
+      `SELECT id, price, stock, name, created_at FROM products WHERE id = ANY($1::uuid[])`,
       [productIds]
     );
 
     console.log("PRODUCTS:", products);
 
     let total_price = 0;
-    // CHANGED: instead of building INSERT placeholders for order_items right
-    // away, we just collect the priced line items — they get inserted for
-    // real only after payment is verified.
     const pricedItems = [];
 
     items.forEach((item) => {
@@ -70,35 +85,33 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
         throw new Error(`Product not found: ${item.product.id}`);
       }
 
-      const itemTotal = product.price * item.quantity;
+      // CHANGED: apply the per-product discount (10% for new arrivals,
+      // flat ₹300 off otherwise) instead of charging the raw list price.
+      const discountedUnitPrice = getDiscountedUnitPrice(product);
+      const itemTotal = discountedUnitPrice * item.quantity;
       total_price += itemTotal;
 
       pricedItems.push({
         product_id: product.id,
         quantity: item.quantity,
-        price: product.price,
+        price: discountedUnitPrice, // store what was actually charged, not the list price
         image: item.product.images?.[0]?.url || "",
         title: product.name,
       });
     });
 
-    const discount_rate = 0.10;
+    // CHANGED: total_price above is already the discounted subtotal (the
+    // old flat 10%-off-everything discount_rate math is removed) — go
+    // straight to tax + shipping.
     const tax_rate = 0.05;
-
-    const discount_amount = Math.round(total_price * discount_rate * 100) / 100;
-    const discounted_subtotal = total_price - discount_amount;
-    const tax_price = Math.round(discounted_subtotal * tax_rate * 100) / 100;
+    const tax_price = Math.round(total_price * tax_rate * 100) / 100;
     const shipping_price = 99;
 
     const final_total =
-      Math.round((discounted_subtotal + tax_price + shipping_price) * 100) / 100;
+      Math.round((total_price + tax_price + shipping_price) * 100) / 100;
 
     console.log("TOTAL:", final_total);
 
-    // CHANGED: nothing is written to orders/order_items/shipping_info here.
-    // Everything needed to create the real order later is bundled into one
-    // payload and handed to Razorpay's order-creation step, which stores it
-    // on the payments row until verification succeeds.
     const pendingPayload = {
       buyer_id: req.user.id,
       full_name,
@@ -135,15 +148,15 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
       total_price: final_total,
     });
   } catch (err) {
-  console.error("========== ERROR ==========");
-  console.error(err);
-  console.error(err.stack);
+    console.error("========== ERROR ==========");
+    console.error(err);
+    console.error(err.stack);
 
-  return res.status(500).json({
-    success: false,
-    message: err.message,
-  });
-}
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
 });
 
 export const fetchSingleOrder = catchAsyncErrors(async (req, res, next) => {
@@ -187,9 +200,6 @@ GROUP BY o.id, s.id;
     orders: result.rows[0],
   });
 });
-
-// REPLACE your existing fetchMyOrders function in orderController.js with
-// this one. Only the WHERE clause changed — everything else identical.
 
 export const fetchMyOrders = catchAsyncErrors(async (req, res, next) => {
   const result = await database.query(
@@ -298,9 +308,6 @@ export const updateOrderStatus = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// Still useful as a manual admin override, but with Razorpay-only checkout
-// now creating orders exclusively via verified payment, this should rarely
-// be needed in practice.
 export const confirmOrderPayment = catchAsyncErrors(async (req, res, next) => {
   const { orderId } = req.params;
 
@@ -347,15 +354,6 @@ export const deleteOrder = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// ADD THIS to your existing orderController.js — new import needed at the
-// top of that file:
-//
-//   import { createShipmentForOrder } from "../utils/createOrderShipment.js";
-//
-// Then add this function alongside your other exports (placeNewOrder,
-// fetchSingleOrder, etc.) — nothing in your existing functions needs to
-// change.
-
 export const placeCODOrder = catchAsyncErrors(async (req, res, next) => {
   try {
     console.log("========== NEW COD ORDER ==========");
@@ -396,8 +394,9 @@ export const placeCODOrder = catchAsyncErrors(async (req, res, next) => {
 
     const productIds = items.map((item) => item.product.id);
 
+    // CHANGED: added created_at — same reason as placeNewOrder above.
     const { rows: products } = await database.query(
-      `SELECT id, price, stock, name FROM products WHERE id = ANY($1::uuid[])`,
+      `SELECT id, price, stock, name, created_at FROM products WHERE id = ANY($1::uuid[])`,
       [productIds]
     );
 
@@ -411,34 +410,30 @@ export const placeCODOrder = catchAsyncErrors(async (req, res, next) => {
         throw new Error(`Product not found: ${item.product.id}`);
       }
 
-      const itemTotal = product.price * item.quantity;
+      // CHANGED: same per-product discount rule as the Razorpay flow, so
+      // COD and online-paid orders are priced identically.
+      const discountedUnitPrice = getDiscountedUnitPrice(product);
+      const itemTotal = discountedUnitPrice * item.quantity;
       total_price += itemTotal;
 
       pricedItems.push({
         product_id: product.id,
         quantity: item.quantity,
-        price: product.price,
+        price: discountedUnitPrice,
         image: item.product.images?.[0]?.url || "",
         title: product.name,
       });
     });
 
-    // Same pricing rules as the Razorpay flow, kept identical so totals
-    // match across both payment methods.
-    const discount_rate = 0.10;
+    // CHANGED: removed the old flat discount_rate math — total_price is
+    // already the discounted subtotal from the loop above.
     const tax_rate = 0.05;
-
-    const discount_amount = Math.round(total_price * discount_rate * 100) / 100;
-    const discounted_subtotal = total_price - discount_amount;
-    const tax_price = Math.round(discounted_subtotal * tax_rate * 100) / 100;
+    const tax_price = Math.round(total_price * tax_rate * 100) / 100;
     const shipping_price = 99;
 
     const final_total =
-      Math.round((discounted_subtotal + tax_price + shipping_price) * 100) / 100;
+      Math.round((total_price + tax_price + shipping_price) * 100) / 100;
 
-    // COD orders are created immediately — there's no online payment to
-    // verify first. payment_status stays 'pending_verification' since cash
-    // hasn't actually been collected yet; that's expected for COD.
     const orderResult = await database.query(
       `INSERT INTO orders
         (buyer_id, total_price, tax_price, shipping_price, payment_method, payment_status)
@@ -489,9 +484,6 @@ export const placeCODOrder = catchAsyncErrors(async (req, res, next) => {
       );
     }
 
-    // Trigger the Delhivery shipment the same way the Razorpay flow does —
-    // non-blocking, with paymentMode explicitly "COD" so cod_amount gets
-    // set correctly on Delhivery's side.
     createShipmentForOrder(
       orderId,
       {

@@ -6,14 +6,13 @@ import { toast } from "react-toastify";
 import PaymentForm from "../components/PaymentForm";
 import { placeOrder, placeCODOrder, verifyRazorpayPayment, markPaymentFailed } from "../store/slices/orderSlice";
 import { toggleAuthPopup } from "../store/slices/popupSlice";
+import { getDiscountedPrice } from "../utils/pricing";
 
 const money = (n) =>
      `₹${Number(n || 0).toLocaleString("en-IN", {
        minimumFractionDigits: 2,
        maximumFractionDigits: 2,
      })}`;
-
-const DISCOUNT_PERCENT = 10;
 
 const inputClasses =
   "w-full rounded-lg border border-[#E7DFD1] bg-white px-3.5 py-2.5 text-sm text-[#2A2420] " +
@@ -40,9 +39,19 @@ const Payment = () => {
   });
 
   const items = cart || [];
-  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const discountAmount = (subtotal * DISCOUNT_PERCENT) / 100;
-  const total = subtotal - discountAmount;
+
+  const subtotal = items.reduce((sum, item) => {
+    const { originalPrice } = getDiscountedPrice(item.product);
+    return sum + originalPrice * item.quantity;
+  }, 0);
+
+  const discountedSubtotal = items.reduce((sum, item) => {
+    const { discountedPrice } = getDiscountedPrice(item.product);
+    return sum + discountedPrice * item.quantity;
+  }, 0);
+
+  const discountAmount = subtotal - discountedSubtotal;
+  const total = discountedSubtotal;
   const shippingCharge = total > 1999 ? 0 : 99;
   const tax = total * 0.05;
   const totalWithTax = total + tax + shippingCharge;
@@ -89,9 +98,6 @@ const Payment = () => {
 
     if (!placeOrder.fulfilled.match(resultAction)) return;
 
-    // CHANGED: no orderId comes back anymore — no order exists yet, only
-    // a pending Razorpay order + payment record. The real order is only
-    // created after successful verification.
     const { razorpayOrder, key } = resultAction.payload;
 
     if (!razorpayOrder || !key) {
@@ -114,9 +120,6 @@ const Payment = () => {
       description: "Order Payment",
       order_id: razorpayOrder.id,
       handler: async function (response) {
-        // Never trust this callback alone — the backend recomputes the
-        // signature from razorpay_order_id + razorpay_payment_id and only
-        // creates the real order if it genuinely matches.
         const verifyResult = await dispatch(
           verifyRazorpayPayment({
             razorpay_order_id: response.razorpay_order_id,
@@ -129,9 +132,6 @@ const Payment = () => {
           const order = verifyResult.payload?.order;
           navigate(order?.id ? `/order-success/${order.id}` : "/order-success");
         } else {
-          // CHANGED: no real order exists on a failed/rejected verification,
-          // so there's no orderId to route to. Pass the reason via state
-          // instead of a URL param.
           navigate("/order-failed", {
             state: { reason: "Payment verification failed." },
           });
@@ -146,9 +146,6 @@ const Payment = () => {
       },
       modal: {
         ondismiss: function () {
-          // User closed the Razorpay popup without paying — mark the
-          // pending payment failed. No order was ever created for it, so
-          // there's nothing else to clean up.
           dispatch(
             markPaymentFailed({
               razorpay_order_id: razorpayOrder.id,
@@ -344,14 +341,17 @@ const Payment = () => {
           <div className="bg-white border border-[#EFE8DA] rounded-2xl p-6 h-fit">
             <h2 className="text-sm font-semibold text-[#2A2420] mb-4">Order Summary</h2>
             <div className="space-y-2 text-sm max-h-48 overflow-y-auto mb-4">
-              {items.map((item) => (
-                <div key={item.product.id} className="flex justify-between text-[#5B564E]">
-                  <span className="truncate pr-2">
-                    {item.product.name} × {item.quantity}
-                  </span>
-                  <span className="shrink-0">{money(item.product.price * item.quantity)}</span>
-                </div>
-              ))}
+              {items.map((item) => {
+                const { discountedPrice } = getDiscountedPrice(item.product);
+                return (
+                  <div key={item.product.id} className="flex justify-between text-[#5B564E]">
+                    <span className="truncate pr-2">
+                      {item.product.name} × {item.quantity}
+                    </span>
+                    <span className="shrink-0">{money(discountedPrice * item.quantity)}</span>
+                  </div>
+                );
+              })}
             </div>
 
             <div className="border-t border-[#EFE8DA] pt-3 space-y-1.5 text-sm">
@@ -360,7 +360,7 @@ const Payment = () => {
                 <span>{money(subtotal)}</span>
               </div>
               <div className="flex justify-between text-[#3E7A4E]">
-                <span>Discount ({DISCOUNT_PERCENT}% off)</span>
+                <span>Discount</span>
                 <span>-{money(discountAmount)}</span>
               </div>
               <div className="flex justify-between text-[#5B564E]">

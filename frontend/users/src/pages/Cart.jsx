@@ -4,14 +4,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { updateCartQuantity, removeFromCart } from "../store/slices/cartSlice";
 import { toggleAuthPopup } from "../store/slices/popupSlice";
+import { getDiscountedPrice } from "../utils/pricing";
 
 const money = (n) =>
      `₹${Number(n || 0).toLocaleString("en-IN", {
        minimumFractionDigits: 2,
        maximumFractionDigits: 2,
      })}`;
-
-const DISCOUNT_PERCENT = 10;
 
 const Cart = () => {
   const dispatch = useDispatch();
@@ -21,7 +20,6 @@ const Cart = () => {
 
   const [removingId, setRemovingId] = useState(null);
 
-  // slice adds a delta to the existing quantity, so pass +1/-1, not an absolute value
   const increaseQuantity = (productId) => {
     dispatch(updateCartQuantity({ id: productId, quantity: 1 }));
   };
@@ -48,9 +46,20 @@ const Cart = () => {
   };
 
   const items = cart || [];
-  const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const discountAmount = (subtotal * DISCOUNT_PERCENT) / 100;
-  const total = subtotal - discountAmount;
+
+  const subtotal = items.reduce((sum, item) => {
+    const { originalPrice } = getDiscountedPrice(item.product);
+    return sum + originalPrice * item.quantity;
+  }, 0);
+
+  const discountedSubtotal = items.reduce((sum, item) => {
+    const { discountedPrice } = getDiscountedPrice(item.product);
+    return sum + discountedPrice * item.quantity;
+  }, 0);
+
+  const discountAmount = subtotal - discountedSubtotal;
+  const total = discountedSubtotal;
+
   const cartItemsCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const shipping = total > 1999 ? 0 : 99;
 
@@ -99,8 +108,7 @@ const Cart = () => {
           {/* Line items */}
           <div className="space-y-4">
             {items.map((item) => {
-              const originalPrice = item.product.discount_price || item.product.price;
-              const itemDiscountedPrice = originalPrice - (originalPrice * DISCOUNT_PERCENT) / 100;
+              const { originalPrice, discountedPrice, discountLabel } = getDiscountedPrice(item.product);
 
               return (
                 <div
@@ -138,12 +146,15 @@ const Cart = () => {
                       </p>
                     )}
 
-                    <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
                       <span className="text-xs text-[#A79E8E] line-through">
                         {money(originalPrice)}
                       </span>
                       <span className="text-sm font-semibold text-[#2A2420]">
-                        {money(itemDiscountedPrice)}
+                        {money(discountedPrice)}
+                      </span>
+                      <span className="text-[10px] font-medium text-[#3E7A4E] bg-[#3E7A4E]/10 px-1.5 py-0.5 rounded-full">
+                        {discountLabel}
                       </span>
                     </div>
 
@@ -167,7 +178,7 @@ const Cart = () => {
                       </div>
 
                       <p className="text-sm font-semibold text-[#2A2420]">
-                        {money(itemDiscountedPrice * item.quantity)}
+                        {money(discountedPrice * item.quantity)}
                       </p>
                     </div>
                   </div>
@@ -186,7 +197,7 @@ const Cart = () => {
                 <span>{money(subtotal)}</span>
               </div>
               <div className="flex justify-between text-[#3E7A4E]">
-                <span>Discount ({DISCOUNT_PERCENT}% off)</span>
+                <span>Discount</span>
                 <span>-{money(discountAmount)}</span>
               </div>
               <div className="flex justify-between text-[#5B564E]">
