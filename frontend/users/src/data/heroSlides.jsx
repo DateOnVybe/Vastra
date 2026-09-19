@@ -6,30 +6,32 @@ import hero3 from "../assets/hero-3.png";
 
 export const SLIDES = [
   {
-    id: "h1",
-    eyebrow: "Bridal Couture 2026",
-    title: "Woven for the moment you'll remember forever",
-    subtitle: "Hand-crafted Banarasi and Kanjivaram sarees by master weavers.",
-    cta: "Explore Bridal",
-    href: "/category/kanjivaram",
-    image: hero1,
-  },
-  {
-      id: "h2",
-    eyebrow: "New Arrivals",
-    title: "Fresh weaves, 10% off",
-    subtitle: "Celebrate the season's newest drapes with an exclusive 10% discount on all new arrivals.",
+    id: "h2",
+    eyebrow: "Just Dropped",
+    title: "New Arrivals — Flat 10% Off",
+    subtitle: "Be the first to drape our latest weaves. For a limited time, every new arrival comes with an exclusive 10% off.",
     cta: "Shop New Arrivals",
     href: "/category/banarasi",
     image: hero2,
   },
   {
     id: "h3",
-    eyebrow: "Limited Time Offer",
-    title: "Flat ₹300 off on everything else",
-    subtitle: "Enjoy a flat ₹300 discount across our entire collection — no code needed.",
-    cta: "Shop Now",
+    eyebrow: "Sitewide Sale",
+    title: "Flat ₹300 Off Every Saree",
+    subtitle: "No codes, no fine print — ₹300 off is automatically applied on our entire collection. Shop before it's gone.",
+    cta: "Shop The Sale",
     href: "/shop",
     image: hero3,
   },
+  {
+    id: "h1",
+    eyebrow: "Bridal Sale — Limited Time",
+    title: "Your Dream Saree, Now Within Reach",
+    subtitle: "Hand-woven Banarasi and Kanjivaram silks at special sale prices — because your big day deserves the best, for less.",
+    cta: "Shop Bridal Sale",
+    href: "/category/kanjivaram",
+    image: hero1,
+  },
+  
+  
 ];

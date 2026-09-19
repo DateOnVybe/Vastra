@@ -9,7 +9,7 @@ const STORES = [
   },
   {
     city: "Lucknow",
-    address: "303,Yash Residency Ashok Vihar, Deeptiganj, Neelmatha Lucknow, Uttar Pradesh 226022",
+    address: "303,Yash Residency Ashok Vihar, Deeptiganj, Neelmatha Lucknow, Uttar Pradesh 226002",
     mapLink: "https://maps.app.goo.gl/NyzKRqaG28MLWmk98",
   },
 ];
