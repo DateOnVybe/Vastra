@@ -646,30 +646,30 @@ export const postProductReview = catchAsyncErrors(async (req, res, next) => {
   // CHECK PURCHASE
   // ------------------------------------------------
 
-  const purchasheCheckQuery = `
-        SELECT oi.product_id
-        FROM order_items oi
-        JOIN orders o
-          ON o.id = oi.order_id
-        JOIN payments p
-          ON p.order_id = o.id
-        WHERE o.buyer_id = $1
-          AND oi.product_id = $2
-          AND p.payment_status = 'Paid'
-        LIMIT 1
-      `;
+  // const purchasheCheckQuery = `
+  //       SELECT oi.product_id
+  //       FROM order_items oi
+  //       JOIN orders o
+  //         ON o.id = oi.order_id
+  //       JOIN payments p
+  //         ON p.order_id = o.id
+  //       WHERE o.buyer_id = $1
+  //         AND oi.product_id = $2
+  //         AND p.payment_status = 'Paid'
+  //       LIMIT 1
+  //     `;
 
-  const { rows } = await database.query(purchasheCheckQuery, [
-    req.user.id,
-    productId,
-  ]);
+  // const { rows } = await database.query(purchasheCheckQuery, [
+  //   req.user.id,
+  //   productId,
+  // ]);
 
-  if (rows.length === 0) {
-    return res.status(403).json({
-      success: false,
-      message: "You can only review a product you've purchased.",
-    });
-  }
+  // if (rows.length === 0) {
+  //   return res.status(403).json({
+  //     success: false,
+  //     message: "You can only review a product you've purchased.",
+  //   });
+  // }
 
   // ------------------------------------------------
   // GET PRODUCT
