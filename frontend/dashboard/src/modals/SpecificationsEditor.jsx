@@ -1,5 +1,9 @@
 import { Plus, X } from "lucide-react";
 
+// Predefined dropdown suggestions
+const PRESET_LABELS = ["Fabric", "Weave", "Work / Pattern", "Occasion", "Color", "Length", "Blouse Piece", "Care"];
+const PRESET_VALUES = ["Pure Silk", "Banarasi Silk", "Chanderi", "Handloom", "Zari Embroidery", "Dry Clean Only", "Includes Unstitched Blouse"];
+
 const SpecificationsEditor = ({ specifications, onChange }) => {
   const specs = specifications || [];
 
@@ -19,30 +23,44 @@ const SpecificationsEditor = ({ specifications, onChange }) => {
   return (
     <div>
       <label className="block text-xs font-medium text-[#5B564E] mb-1.5">Specifications</label>
+      
+      {/* Datalist for Labels */}
+      <datalist id="spec-label-presets">
+        {PRESET_LABELS.map((preset) => (
+          <option key={preset} value={preset} />
+        ))}
+      </datalist>
+
+      {/* Datalist for Values */}
+      <datalist id="spec-value-presets">
+        {PRESET_VALUES.map((preset) => (
+          <option key={preset} value={preset} />
+        ))}
+      </datalist>
+
       <div className="space-y-2">
         {specs.map((spec, i) => (
           <div key={i} className="flex items-center gap-2">
             <input
               type="text"
+              list="spec-label-presets"
               value={spec.label}
               onChange={(e) => updateSpec(i, "label", e.target.value)}
-              placeholder="Label (e.g. Fabric)"
-              className="w-1/3 rounded-lg border border-[#E7DFD1] bg-white px-3 py-2 text-sm text-[#2A2420]
-                placeholder:text-[#A79E8E] outline-none focus:border-[#8B1E3F] focus:ring-2 focus:ring-[#8B1E3F]/15 transition"
+              placeholder="Label (choose or type)"
+              className="w-1/3 rounded-lg border border-[#E7DFD1] bg-white px-3 py-2 text-sm text-[#2A2420] placeholder:text-[#A79E8E] outline-none focus:border-[#8B1E3F] transition"
             />
             <input
               type="text"
+              list="spec-value-presets"
               value={spec.value}
               onChange={(e) => updateSpec(i, "value", e.target.value)}
-              placeholder="Value (e.g. Pure Silk)"
-              className="flex-1 rounded-lg border border-[#E7DFD1] bg-white px-3 py-2 text-sm text-[#2A2420]
-                placeholder:text-[#A79E8E] outline-none focus:border-[#8B1E3F] focus:ring-2 focus:ring-[#8B1E3F]/15 transition"
+              placeholder="Value (choose or type)"
+              className="flex-1 rounded-lg border border-[#E7DFD1] bg-white px-3 py-2 text-sm text-[#2A2420] placeholder:text-[#A79E8E] outline-none focus:border-[#8B1E3F] transition"
             />
             <button
               type="button"
               onClick={() => removeSpec(i)}
               className="text-[#A79E8E] hover:text-[#8B1E3F] transition shrink-0"
-              aria-label="Remove specification"
             >
               <X size={16} />
             </button>
