@@ -298,7 +298,7 @@ export const fetchAllProducts = catchAsyncErrors(async (req, res, next) => {
 // UPDATE PRODUCT
 // ======================================================
 
-export const updateProduct6 = catchAsyncErrors(async (req, res, next) => {
+export const updateProduct = catchAsyncErrors(async (req, res, next) => {
   const { productId } = req.params;
 
   const { name, description, price, category, stock } = req.body;
@@ -643,35 +643,6 @@ export const postProductReview = catchAsyncErrors(async (req, res, next) => {
   }
 
   // ------------------------------------------------
-  // CHECK PURCHASE
-  // ------------------------------------------------
-
-  // const purchasheCheckQuery = `
-  //       SELECT oi.product_id
-  //       FROM order_items oi
-  //       JOIN orders o
-  //         ON o.id = oi.order_id
-  //       JOIN payments p
-  //         ON p.order_id = o.id
-  //       WHERE o.buyer_id = $1
-  //         AND oi.product_id = $2
-  //         AND p.payment_status = 'Paid'
-  //       LIMIT 1
-  //     `;
-
-  // const { rows } = await database.query(purchasheCheckQuery, [
-  //   req.user.id,
-  //   productId,
-  // ]);
-
-  // if (rows.length === 0) {
-  //   return res.status(403).json({
-  //     success: false,
-  //     message: "You can only review a product you've purchased.",
-  //   });
-  // }
-
-  // ------------------------------------------------
   // GET PRODUCT
   // ------------------------------------------------
 
@@ -751,7 +722,8 @@ export const postProductReview = catchAsyncErrors(async (req, res, next) => {
     [productId],
   );
 
-  const newAvgRating = allReviews.rows[0].avg_rating;
+  const rawAvg = allReviews.rows[0]?.avg_rating;
+  const newAvgRating = rawAvg ? Number(parseFloat(rawAvg).toFixed(2)) : 0;
 
   // ------------------------------------------------
   // UPDATE PRODUCT RATING
@@ -767,10 +739,19 @@ export const postProductReview = catchAsyncErrors(async (req, res, next) => {
     [newAvgRating, productId],
   );
 
+  // Fetch user info to include in response
+  const userResult = await database.query(
+    "SELECT id, name, avatar FROM users WHERE id = $1",
+    [req.user.id]
+  );
+
   res.status(200).json({
     success: true,
     message: "Review posted.",
-    review: review.rows[0],
+    review: {
+      ...review.rows[0],
+      users: userResult.rows[0] || null,
+    },
     product: updatedProduct.rows[0],
   });
 });
