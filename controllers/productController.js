@@ -298,7 +298,7 @@ export const fetchAllProducts = catchAsyncErrors(async (req, res, next) => {
 // UPDATE PRODUCT
 // ======================================================
 
-export const updateProduct6 = catchAsyncErrors(async (req, res, next) => {
+export const updateProduct = catchAsyncErrors(async (req, res, next) => {
   const { productId } = req.params;
 
   const { name, description, price, category, stock } = req.body;
