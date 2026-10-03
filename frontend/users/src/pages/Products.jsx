@@ -41,6 +41,7 @@ const CATEGORIES = [
   "Organza Sarees",
   "Designer Sarees",
   "Fancy Sarees",
+  "Bridal Sarees",
   "Matka Sarees",
   "Marshmallow sarees",
   "Kalamkari Sarees",

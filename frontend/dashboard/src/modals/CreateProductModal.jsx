@@ -22,6 +22,7 @@ const CATEGORY_OPTIONS = [
   "Linen Sarees",
   "Organza Sarees",
   "Designer Sarees",
+  "Batik Sarees",
   "Bridal Sarees",
   "Party Wear Sarees",
   "Casual Sarees",
