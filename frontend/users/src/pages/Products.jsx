@@ -41,6 +41,7 @@ const CATEGORIES = [
   "Organza Sarees",
   "Designer Sarees",
   "Fancy Sarees",
+  "Batik Sarees",
   "Bridal Sarees",
   "Matka Sarees",
   "Marshmallow sarees",
