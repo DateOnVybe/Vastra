@@ -3,6 +3,7 @@ import ErrorHandler from "../middlewares/errorMiddleware.js";
 import { v2 as cloudinary } from "cloudinary";
 import database from "../database/db.js";
 import { getAIRecommendation } from "../utils/getAIRecommendation.js";
+import { loadActiveRules, attachPricing } from "../utils/pricing.js";
 
 // ======================================================
 // CREATE PRODUCT
@@ -285,12 +286,14 @@ export const fetchAllProducts = catchAsyncErrors(async (req, res, next) => {
   // RESPONSE
   // --------------------------------------------------
 
+  const rules = await loadActiveRules();
+
   res.status(200).json({
     success: true,
-    products: result.rows,
+    products: attachPricing(result.rows, rules),
     totalProducts,
-    newProducts: newProductsResult.rows,
-    topRatedProducts: topRatedResult.rows,
+    newProducts: attachPricing(newProductsResult.rows, rules),
+    topRatedProducts: attachPricing(topRatedResult.rows, rules),
   });
 });
 
@@ -622,10 +625,13 @@ export const fetchSingleProduct = catchAsyncErrors(async (req, res, next) => {
     [productId],
   );
 
+  const rules = await loadActiveRules();
+  const product = result.rows[0] ? attachPricing([result.rows[0]], rules)[0] : undefined;
+
   res.status(200).json({
     success: true,
     message: "Product fetched successfully.",
-    product: result.rows[0],
+    product,
   });
 });
 

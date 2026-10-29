@@ -108,7 +108,7 @@ const Cart = () => {
           {/* Line items */}
           <div className="space-y-4">
             {items.map((item) => {
-              const { originalPrice, discountedPrice, discountLabel } = getDiscountedPrice(item.product);
+              const { originalPrice, discountedPrice, discountLabel, hasDiscount } = getDiscountedPrice(item.product);
 
               return (
                 <div
@@ -147,15 +147,19 @@ const Cart = () => {
                     )}
 
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className="text-xs text-[#A79E8E] line-through">
-                        {money(originalPrice)}
-                      </span>
+                      {hasDiscount && (
+                        <span className="text-xs text-[#A79E8E] line-through">
+                          {money(originalPrice)}
+                        </span>
+                      )}
                       <span className="text-sm font-semibold text-[#2A2420]">
                         {money(discountedPrice)}
                       </span>
-                      <span className="text-[10px] font-medium text-[#3E7A4E] bg-[#3E7A4E]/10 px-1.5 py-0.5 rounded-full">
-                        {discountLabel}
-                      </span>
+                      {hasDiscount && discountLabel && (
+                        <span className="text-[10px] font-medium text-[#3E7A4E] bg-[#3E7A4E]/10 px-1.5 py-0.5 rounded-full">
+                          {discountLabel}
+                        </span>
+                      )}
                     </div>
 
                     <div className="mt-auto flex items-center justify-between pt-3">
@@ -196,10 +200,12 @@ const Cart = () => {
                 <span>Subtotal ({cartItemsCount} items)</span>
                 <span>{money(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-[#3E7A4E]">
-                <span>Discount</span>
-                <span>-{money(discountAmount)}</span>
-              </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-[#3E7A4E]">
+                  <span>Discount</span>
+                  <span>-{money(discountAmount)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-[#5B564E]">
                 <span>Shipping</span>
                 <span>{shipping === 0 ? "Free" : money(shipping)}</span>

@@ -120,7 +120,7 @@ const ProductDetail = () => {
   const colors = product.colors || [];
   const activeImage = images[selectedImage]?.url || images[0]?.url;
 
-  const { originalPrice, discountedPrice, discountLabel } = getDiscountedPrice(product);
+  const { originalPrice, discountedPrice, discountLabel, hasDiscount } = getDiscountedPrice(product);
 
   return (
     <div className="min-h-screen bg-[#FBF8F3]">
@@ -204,14 +204,20 @@ const ProductDetail = () => {
               </span>
             </div>
 
-            {/* Price with discount */}
-            <div className="flex items-center gap-2.5 mt-5">
-              <span className="text-sm text-[#A79E8E] line-through">{money(originalPrice)}</span>
-              <span className="text-xs font-semibold text-[#3E7A4E] bg-[#3E7A4E]/10 px-2 py-0.5 rounded-full">
-                {discountLabel}
-              </span>
-            </div>
-            <p className="text-2xl font-bold text-[#2A2420] mt-1">{money(discountedPrice)}</p>
+            {/* Price: strikethrough + badge only when a sale is active */}
+            {hasDiscount && (
+              <div className="flex items-center gap-2.5 mt-5">
+                <span className="text-sm text-[#A79E8E] line-through">{money(originalPrice)}</span>
+                {discountLabel && (
+                  <span className="text-xs font-semibold text-[#3E7A4E] bg-[#3E7A4E]/10 px-2 py-0.5 rounded-full">
+                    {discountLabel}
+                  </span>
+                )}
+              </div>
+            )}
+            <p className={`text-2xl font-bold text-[#2A2420] ${hasDiscount ? "mt-1" : "mt-5"}`}>
+              {money(discountedPrice)}
+            </p>
 
             {/* Color variants */}
             {colors.length > 0 && (

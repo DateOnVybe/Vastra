@@ -3,11 +3,12 @@ import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import database from "../database/db.js";
 import { generateRazorpayOrder } from "../utils/generateRazorpayOrder.js";
 import { createShipmentForOrder } from "../utils/createOrderShipment.js";
+import { loadActiveRules, applyBestRule } from "../utils/pricing.js";
 
 // ---- Shared discount rules — must match frontend's src/utils/pricing.js ----
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-const NEW_ARRIVAL_DISCOUNT_PERCENT = 10;
-const FLAT_DISCOUNT_AMOUNT = 300;
+// const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+// const NEW_ARRIVAL_DISCOUNT_PERCENT = 10;
+// const FLAT_DISCOUNT_AMOUNT = 300;
 
 function getDiscountedUnitPrice(product) {
   const price = Number(product.price);
@@ -69,9 +70,10 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
     // CHANGED: added created_at — needed to determine new-arrival vs old
     // product for the correct discount rule.
     const { rows: products } = await database.query(
-      `SELECT id, price, stock, name, created_at FROM products WHERE id = ANY($1::uuid[])`,
+      `SELECT id, price, stock, name, category, created_at FROM products WHERE id = ANY($1::uuid[])`,
       [productIds]
     );
+    const rules = await loadActiveRules();
 
     console.log("PRODUCTS:", products);
 
@@ -87,14 +89,14 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
 
       // CHANGED: apply the per-product discount (10% for new arrivals,
       // flat ₹300 off otherwise) instead of charging the raw list price.
-      const discountedUnitPrice = getDiscountedUnitPrice(product);
-      const itemTotal = discountedUnitPrice * item.quantity;
+      const { final_price } = applyBestRule(product, rules);
+      const itemTotal = final_price * item.quantity;
       total_price += itemTotal;
 
       pricedItems.push({
         product_id: product.id,
         quantity: item.quantity,
-        price: discountedUnitPrice, // store what was actually charged, not the list price
+        price: final_price,
         image: item.product.images?.[0]?.url || "",
         title: product.name,
       });
@@ -396,10 +398,10 @@ export const placeCODOrder = catchAsyncErrors(async (req, res, next) => {
 
     // CHANGED: added created_at — same reason as placeNewOrder above.
     const { rows: products } = await database.query(
-      `SELECT id, price, stock, name, created_at FROM products WHERE id = ANY($1::uuid[])`,
+      `SELECT id, price, stock, name, category, created_at FROM products WHERE id = ANY($1::uuid[])`,
       [productIds]
     );
-
+    const rules = await loadActiveRules();
     let total_price = 0;
     const pricedItems = [];
 
@@ -412,14 +414,14 @@ export const placeCODOrder = catchAsyncErrors(async (req, res, next) => {
 
       // CHANGED: same per-product discount rule as the Razorpay flow, so
       // COD and online-paid orders are priced identically.
-      const discountedUnitPrice = getDiscountedUnitPrice(product);
-      const itemTotal = discountedUnitPrice * item.quantity;
+      const { final_price } = applyBestRule(product, rules);
+      const itemTotal = final_price * item.quantity;
       total_price += itemTotal;
 
       pricedItems.push({
         product_id: product.id,
         quantity: item.quantity,
-        price: discountedUnitPrice,
+        price: final_price,
         image: item.product.images?.[0]?.url || "",
         title: product.name,
       });

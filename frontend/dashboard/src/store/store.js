@@ -4,6 +4,7 @@ import authReducer from "./slices/authSlice";
 import adminReducer from "./slices/adminSlice";
 import productReducer from "./slices/productsSlice";
 import orderReducer from "./slices/orderSlice";
+import discountReducer from "./slices/discountSlice";
 
 export const store = configureStore({
   reducer: {

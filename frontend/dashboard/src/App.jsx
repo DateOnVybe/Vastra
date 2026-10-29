@@ -20,7 +20,8 @@ import { useDispatch } from "react-redux";
 import { getUser } from "./store/slices/authSlice";
 import { fetchAllUsers, getDashboardStats } from "./store/slices/adminSlice";
 import { fetchAllProducts } from "./store/slices/productsSlice";
-
+import Discounts from "./components/Discounts";
+  
 function App() {
    const {openedComponent} = useSelector((state) => state.extra);
      const {user , isAuthenticated} = useSelector((state) => state.auth);
@@ -64,6 +65,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/password/forgot" element={<ForgotPassword />} />
         <Route path="/password/reset/:token" element={<ResetPassword />} />
+        <Route path="/discounts" element={<Discounts />} />
         
         {/* Protected Admin Route */}
         <Route
