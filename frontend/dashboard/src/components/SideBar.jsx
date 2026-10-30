@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   ListOrdered,
   Package,
+  Tag,
   Users,
   User,
   LogOut,
@@ -17,10 +18,13 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { toggleComponent, toggleNavbar } from "../store/slices/extraSlice";
 import { logout } from "../store/slices/authSlice";
 
+// `title` is the key sent to toggleComponent (must match the case in your
+// page-switching file). `label` is the text shown in the menu.
 const links = [
   { icon: LayoutDashboard, title: "Dashboard" },
   { icon: ListOrdered, title: "Orders" },
   { icon: Package, title: "Products" },
+  { icon: Tag, title: "Discounts", label: "Sales & Discounts" },
   { icon: Users, title: "Users" },
   { icon: User, title: "Profile" },
 ];
@@ -136,11 +140,12 @@ const SideBar = () => {
             {links.map((item, index) => {
               const Icon = item.icon;
               const isActive = activeLink === index;
+              const label = item.label || item.title;
               return (
                 <button
                   key={item.title}
                   onClick={() => handleSelect(index, item.title)}
-                  title={collapsed ? item.title : undefined}
+                  title={collapsed ? label : undefined}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg
                     text-sm font-medium transition-all duration-200 relative
                     focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8B1E3F]/40
@@ -161,7 +166,7 @@ const SideBar = () => {
                     />
                   )}
                   <Icon size={18} className="shrink-0" />
-                  {!collapsed && <span>{item.title}</span>}
+                  {!collapsed && <span>{label}</span>}
                 </button>
               );
             })}
