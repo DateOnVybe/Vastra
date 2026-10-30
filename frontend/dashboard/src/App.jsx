@@ -14,48 +14,52 @@ import Orders from "./components/Orders";
 import Users from "./components/Users";
 import Profile from "./components/Profile";
 import Products from "./components/Products";
+import Discounts from "./components/Discounts";
 import { useSelector } from "react-redux";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { getUser } from "./store/slices/authSlice";
 import { fetchAllUsers, getDashboardStats } from "./store/slices/adminSlice";
 import { fetchAllProducts } from "./store/slices/productsSlice";
-import Discounts from "./components/Discounts";
-  
-function App() {
-   const {openedComponent} = useSelector((state) => state.extra);
-     const {user , isAuthenticated} = useSelector((state) => state.auth);
-     const dispatch = useDispatch();
-     useEffect(()=>{
-      dispatch(getUser());
-     },[dispatch]);
 
-       useEffect(()=>{
-        if(isAuthenticated){
-          dispatch(getDashboardStats());
-          dispatch(fetchAllProducts({}));
-        }
-     },[dispatch ,isAuthenticated]);
-   const renderDashboardContent = () => {
+function App() {
+  const { openedComponent } = useSelector((state) => state.extra);
+  const { user, isAuthenticated } = useSelector((state) => state.auth);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(getUser());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(getDashboardStats());
+      dispatch(fetchAllProducts({}));
+    }
+  }, [dispatch, isAuthenticated]);
+
+  const renderDashboardContent = () => {
     switch (openedComponent) {
       case "Dashboard":
         return <Dashboard />;
-       
-           case "Orders":
+
+      case "Orders":
         return <Orders />;
- 
-           case "Users":
+
+      case "Users":
         return <Users />;
-     
-           case "Profile":
+
+      case "Profile":
         return <Profile />;
-      
-           case "Products":
+
+      case "Products":
         return <Products />;
-       
+
+      case "Discounts":
+        return <Discounts />;
+
       default:
         return <Dashboard />;
-      
     }
   };
 
@@ -65,8 +69,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/password/forgot" element={<ForgotPassword />} />
         <Route path="/password/reset/:token" element={<ResetPassword />} />
-        <Route path="/discounts" element={<Discounts />} />
-        
+
         {/* Protected Admin Route */}
         <Route
           path="/"
