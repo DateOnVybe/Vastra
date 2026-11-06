@@ -13,5 +13,6 @@ export const store = configureStore({
     admin: adminReducer,
     product: productReducer,
     order: orderReducer,
+    discount: discountReducer,
   },
 });

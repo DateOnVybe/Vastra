@@ -49,8 +49,8 @@ const Products = () => {
   const { products, totalProducts, fetchingProducts } = useSelector((state) => state.product);
 
   useEffect(() => {
-    dispatch(fetchAllProducts(page));
-  }, [dispatch, page]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page]);
 
   useEffect(() => {
     if (totalProducts !== undefined) {

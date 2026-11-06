@@ -69,7 +69,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/password/forgot" element={<ForgotPassword />} />
         <Route path="/password/reset/:token" element={<ResetPassword />} />
-        <Route path="/Discounts" element={<Discounts />} />
+      
 
         {/* Protected Admin Route */}
         <Route

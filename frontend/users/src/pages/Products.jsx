@@ -121,6 +121,10 @@ const Products = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [availability, priceRange, searchQuery, selectedRating, selectedCategory]);
+  
+   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [currentPage]);
 
   const totalPages = Math.ceil((totalProducts || 0) / 10);
 

@@ -36,8 +36,8 @@ const money = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const formatDateTime = (iso) =>
   iso
     ? new Date(iso).toLocaleString("en-IN", {
-        day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
-      })
+      day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
+    })
     : "—";
 
 // ISO string -> value for <input type="datetime-local"> in the admin's timezone
@@ -75,7 +75,9 @@ const buildPayload = (f) => ({
 
 const Discounts = () => {
   const dispatch = useDispatch();
-  const { rules, loading, saving } = useSelector((state) => state.discount);
+  const { rules = [], loading = false, saving = false } = useSelector(
+    (state) => state.discount || {}
+  );
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -189,9 +191,8 @@ const Discounts = () => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-base font-semibold text-[#2A2420]">{rule.name}</h3>
                       <span
-                        className={`text-xs font-medium px-2.5 py-0.5 rounded-full capitalize ${
-                          STATUS_STYLES[rule.effective_status]
-                        }`}
+                        className={`text-xs font-medium px-2.5 py-0.5 rounded-full capitalize ${STATUS_STYLES[rule.effective_status]
+                          }`}
                       >
                         {rule.effective_status}
                       </span>
@@ -466,11 +467,10 @@ const Discounts = () => {
               {/* Live preview */}
               {preview && (
                 <div
-                  className={`rounded-lg px-4 py-3 text-sm ${
-                    preview.valid
+                  className={`rounded-lg px-4 py-3 text-sm ${preview.valid
                       ? "bg-[#3E7A4E]/10 text-[#2F5F3C]"
                       : "bg-[#D4AF37]/15 text-[#8A6D1F]"
-                  }`}
+                    }`}
                 >
                   {preview.valid ? (
                     <>
