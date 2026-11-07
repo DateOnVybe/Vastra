@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Search, Star, Filter, X } from "lucide-react";
 import ProductCard from "../components/Products/ProductCard";
 import Pagination from "../components/Products/Pagination";
@@ -79,8 +79,6 @@ const CATEGORIES = [
 
 const RATINGS = [4, 3, 2, 1];
 
-const useQuery = () => new URLSearchParams(useLocation().search);
-
 const Products = () => {
 
   const [showAllCategories, setShowAllCategories] = useState(false);
@@ -92,35 +90,56 @@ const Products = () => {
   const dispatch = useDispatch();
   const { products, totalProducts, loading } = useSelector((state) => state.product);
 
-  const query = useQuery();
-  const searchTerm = query.get("search");
-  const searchedCategory = query.get("category");
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [searchQuery, setSearchQuery] = useState(searchTerm || "");
-  const [selectedCategory, setSelectedCategory] = useState(searchedCategory || "");
-  const [priceRange, setPriceRange] = useState([0, 10000]);
-  const [selectedRating, setSelectedRating] = useState(0);
-  const [availability, setAvailability] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  // Everything the user selected now lives in the URL, so the Back button
+  // returns them to the same page number and the same filters.
+  const searchQuery = searchParams.get("search") || "";
+  const selectedCategory = searchParams.get("category") || "";
+  const selectedRating = Number(searchParams.get("rating")) || 0;
+  const availability = searchParams.get("availability") || "";
+  const minPrice = Number(searchParams.get("min")) || 0;
+  const maxPrice = searchParams.get("max") ? Number(searchParams.get("max")) : 10000;
+  const priceRange = [minPrice, maxPrice];
+  const currentPage = Math.max(Number(searchParams.get("page")) || 1, 1);
+
+  const updateParams = (changes, { resetPage = true, replace = true } = {}) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(changes).forEach(([key, value]) => {
+          if (value === "" || value === null || value === undefined) next.delete(key);
+          else next.set(key, String(value));
+        });
+        if (resetPage) next.delete("page");
+        return next;
+      },
+      { replace }
+    );
+  };
+
+  // Same names as before, so the JSX below needs no changes.
+  const setSelectedCategory = (value) => updateParams({ category: value });
+  const setSelectedRating = (value) => updateParams({ rating: value > 0 ? value : "" });
+  const setAvailability = (value) => updateParams({ availability: value });
+  const setPriceRange = ([min, max]) =>
+    updateParams({ min: min > 0 ? min : "", max: max !== 10000 ? max : "" });
+  const setCurrentPage = (page) =>
+    updateParams({ page: page > 1 ? page : "" }, { resetPage: false, replace: false });
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   useEffect(() => {
     dispatch(
       fetchAllProducts({
         category: selectedCategory,
-        price: `${priceRange[0]}-${priceRange[1]}`,
+        price: `${minPrice}-${maxPrice}`,
         search: searchQuery,
         ratings: selectedRating,
         availability,
         page: currentPage,
       })
     );
-  }, [dispatch, availability, currentPage, priceRange, searchQuery, selectedRating, selectedCategory]);
-
-  // Reset to page 1 whenever a filter changes (not on page change itself)
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [availability, priceRange, searchQuery, selectedRating, selectedCategory]);
+  }, [dispatch, availability, currentPage, minPrice, maxPrice, searchQuery, selectedRating, selectedCategory]);
   
    useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -129,11 +148,7 @@ const Products = () => {
   const totalPages = Math.ceil((totalProducts || 0) / 10);
 
   const clearFilters = () => {
-    setSelectedCategory("");
-    setPriceRange([0, 10000]);
-    setSelectedRating(0);
-    setAvailability("");
-    setSearchQuery("");
+    setSearchParams({}, { replace: true });
   };
 
   const hasActiveFilters =
