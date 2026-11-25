@@ -43,11 +43,15 @@ export const fetchProductDetails = createAsyncThunk(
 
 export const postReview = createAsyncThunk(
   "product/post-new/review",
-  async ({ productId, review }, thunkAPI) => {
+  async ({ productId, review, asGuest }, thunkAPI) => {
     try {
-      const res = await axiosInstance.put(`/product/post-new/review/${productId}`, review);
+      const res = await axiosInstance.request({
+        method: asGuest ? "post" : "put",
+        url: `/product/post-new/review/${productId}`,
+        data: review,
+      });
       toast.success(res.data.message);
-      return res.data.review;
+      return res.data;
     } catch (error) {
       const message = error.response?.data?.message || "Failed to post review.";
       toast.error(message);
@@ -62,7 +66,7 @@ export const deleteReview = createAsyncThunk(
     try {
       const res = await axiosInstance.delete(`/product/delete/review/${productId}`);
       toast.success(res.data.message);
-      return res.data.review?.id ?? productId;
+      return res.data;
     } catch (error) {
       const message = error.response?.data?.message || "Failed to delete review.";
       toast.error(message);
@@ -110,7 +114,7 @@ const productSlice = createSlice({
       .addCase(fetchProductDetails.fulfilled, (state, action) => {
         state.loading = false;
         state.productDetails = action.payload;
-        state.productReviews = action.payload.reviews;
+        state.productReviews = action.payload?.reviews ?? [];
       })
       .addCase(fetchProductDetails.rejected, (state) => {
         state.loading = false;
@@ -122,7 +126,16 @@ const productSlice = createSlice({
       })
       .addCase(postReview.fulfilled, (state, action) => {
         state.isPostingReview = false;
-        state.productReviews = [action.payload, ...state.productReviews];
+        if (state.productDetails?.id !== action.meta.arg.productId) return;
+
+        const { review, product } = action.payload;
+        const index = state.productReviews.findIndex((item) => item.review_id === review.review_id);
+        if (index === -1) {
+          state.productReviews.unshift(review);
+        } else {
+          state.productReviews[index] = review;
+        }
+        state.productDetails.ratings = product.ratings;
       })
       .addCase(postReview.rejected, (state) => {
         state.isPostingReview = false;
@@ -134,9 +147,11 @@ const productSlice = createSlice({
       })
       .addCase(deleteReview.fulfilled, (state, action) => {
         state.isReviewDeleting = false;
-        state.productReviews = state.productReviews.filter(
-          (review) => review.id !== action.payload
-        );
+        if (state.productDetails?.id !== action.meta.arg) return;
+
+        const { review, product } = action.payload;
+        state.productReviews = state.productReviews.filter((item) => item.reviewer?.id !== review.user_id);
+        state.productDetails.ratings = product.ratings;
       })
       .addCase(deleteReview.rejected, (state) => {
         state.isReviewDeleting = false;

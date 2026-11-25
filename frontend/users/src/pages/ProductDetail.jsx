@@ -200,7 +200,7 @@ const ProductDetail = () => {
                 ))}
               </div>
               <span className="text-xs text-[#8C8577]">
-                {product.ratings || 0} ({product.review_count || 0} reviews)
+                {product.ratings || 0} ({productReviews.length} reviews)
               </span>
             </div>
 
@@ -339,7 +339,7 @@ const ProductDetail = () => {
 
         {/* Reviews */}
         <div className="mt-16 border-t border-[#EFE8DA]">
-          <ReviewsContainer product={product} productReviews={productReviews} />
+          <ReviewsContainer key={product.id} product={product} productReviews={productReviews} />
         </div>
       </div>
     </div>
