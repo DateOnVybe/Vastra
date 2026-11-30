@@ -9,7 +9,12 @@ export async function createProductReviewsTable() {
     comment TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE);`;
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE);
+
+    ALTER TABLE reviews
+      ADD COLUMN IF NOT EXISTS guest_name VARCHAR(100)
+        CHECK (user_id IS NOT NULL OR NULLIF(BTRIM(guest_name), '') IS NOT NULL),
+      ALTER COLUMN user_id DROP NOT NULL;`;
     await database.query(query);
   } catch (error) {
     console.error("❌ Failed To Create Products Reviews Table.", error);

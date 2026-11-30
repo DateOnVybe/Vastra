@@ -601,13 +601,14 @@ export const fetchSingleProduct = catchAsyncErrors(async (req, res, next) => {
                   'review_id', r.id,
                   'rating', r.rating,
                   'comment', r.comment,
+                  'created_at', r.created_at,
                   'reviewer',
                   json_build_object(
                     'id', u.id,
-                    'name', u.name,
+                    'name', COALESCE(u.name, r.guest_name),
                     'avatar', u.avatar
                   )
-                )
+                ) ORDER BY r.created_at DESC NULLS LAST, r.id
               )
               FILTER (
                 WHERE r.id IS NOT NULL
@@ -635,207 +636,114 @@ export const fetchSingleProduct = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// ======================================================
-// POST PRODUCT REVIEW
-// ======================================================
+async function changeProductReview(productId, changeReview) {
+  const client = await database.connect();
+  let rollbackError;
+
+  try {
+    await client.query("BEGIN");
+    // Serialize review changes for this product so its average stays in sync.
+    const { rowCount } = await client.query(
+      "SELECT id FROM products WHERE id = $1 FOR NO KEY UPDATE",
+      [productId],
+    );
+    if (rowCount === 0) throw new ErrorHandler("Product not found.", 404);
+
+    const review = await changeReview(client);
+    const { rows } = await client.query(
+      `UPDATE products
+       SET ratings = COALESCE((SELECT AVG(rating) FROM reviews WHERE product_id = $1), 0)
+       WHERE id = $1
+       RETURNING *`,
+      [productId],
+    );
+
+    await client.query("COMMIT");
+    return { review, product: rows[0] };
+  } catch (error) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (failure) {
+      rollbackError = failure;
+    }
+    throw error;
+  } finally {
+    client.release(rollbackError);
+  }
+}
 
 export const postProductReview = catchAsyncErrors(async (req, res, next) => {
   const { productId } = req.params;
+  const { rating, comment, name } = req.body ?? {};
+  const score = typeof rating === "string" && rating.trim() ? Number(rating) : rating;
+  const reviewText = typeof comment === "string" ? comment.trim() : "";
+  const guestName = typeof name === "string" ? name.trim() : "";
 
-  const { rating, comment } = req.body;
-
-  if (!rating || !comment) {
-    return next(new ErrorHandler("Please provide rating and comment.", 400));
+  if (!Number.isFinite(score) || score < 1 || score > 5 || !reviewText) {
+    return next(new ErrorHandler("Please provide a rating of 1 to 5 and a comment.", 400));
+  }
+  if (!req.user && (!guestName || guestName.length > 100)) {
+    return next(new ErrorHandler("Please enter your name (up to 100 characters).", 400));
   }
 
-  // ------------------------------------------------
-  // CHECK PURCHASE
-  // ------------------------------------------------
+  const { review, product } = await changeProductReview(productId, async (client) => {
+    if (req.user) {
+      const { rows } = await client.query(
+        `UPDATE reviews
+         SET rating = $1, comment = $2
+         WHERE id = (
+           SELECT id FROM reviews
+           WHERE product_id = $3 AND user_id = $4
+           ORDER BY created_at DESC NULLS LAST, id
+           LIMIT 1
+         )
+         RETURNING *`,
+        [score, reviewText, productId, req.user.id],
+      );
+      if (rows[0]) return rows[0];
+    }
 
-  // const purchasheCheckQuery = `
-  //       SELECT oi.product_id
-  //       FROM order_items oi
-  //       JOIN orders o
-  //         ON o.id = oi.order_id
-  //       JOIN payments p
-  //         ON p.order_id = o.id
-  //       WHERE o.buyer_id = $1
-  //         AND oi.product_id = $2
-  //         AND p.payment_status = 'Paid'
-  //       LIMIT 1
-  //     `;
-
-  // const { rows } = await database.query(purchasheCheckQuery, [
-  //   req.user.id,
-  //   productId,
-  // ]);
-
-  // if (rows.length === 0) {
-  //   return res.status(403).json({
-  //     success: false,
-  //     message: "You can only review a product you've purchased.",
-  //   });
-  // }
-
-  // ------------------------------------------------
-  // GET PRODUCT
-  // ------------------------------------------------
-
-  const product = await database.query("SELECT * FROM products WHERE id = $1", [
-    productId,
-  ]);
-
-  if (product.rows.length === 0) {
-    return next(new ErrorHandler("Product not found.", 404));
-  }
-
-  // ------------------------------------------------
-  // CHECK EXISTING REVIEW
-  // ------------------------------------------------
-
-  const isAlreadyReviewed = await database.query(
-    `
-          SELECT *
-          FROM reviews
-          WHERE product_id = $1
-            AND user_id = $2
-          `,
-    [productId, req.user.id],
-  );
-
-  let review;
-
-  // ------------------------------------------------
-  // UPDATE EXISTING REVIEW
-  // ------------------------------------------------
-
-  if (isAlreadyReviewed.rows.length > 0) {
-    review = await database.query(
-      `
-            UPDATE reviews
-            SET
-              rating = $1,
-              comment = $2
-            WHERE product_id = $3
-              AND user_id = $4
-            RETURNING *
-            `,
-      [rating, comment, productId, req.user.id],
+    const { rows } = await client.query(
+      `INSERT INTO reviews (product_id, user_id, rating, comment, guest_name)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [productId, req.user?.id ?? null, score, reviewText, req.user ? null : guestName],
     );
-  }
-
-  // ------------------------------------------------
-  // CREATE NEW REVIEW
-  // ------------------------------------------------
-  else {
-    review = await database.query(
-      `
-            INSERT INTO reviews
-            (
-              product_id,
-              user_id,
-              rating,
-              comment
-            )
-            VALUES ($1, $2, $3, $4)
-            RETURNING *
-            `,
-      [productId, req.user.id, rating, comment],
-    );
-  }
-
-  // ------------------------------------------------
-  // CALCULATE AVERAGE RATING
-  // ------------------------------------------------
-
-  const allReviews = await database.query(
-    `
-          SELECT AVG(rating) AS avg_rating
-          FROM reviews
-          WHERE product_id = $1
-          `,
-    [productId],
-  );
-
-  const newAvgRating = allReviews.rows[0].avg_rating;
-
-  // ------------------------------------------------
-  // UPDATE PRODUCT RATING
-  // ------------------------------------------------
-
-  const updatedProduct = await database.query(
-    `
-          UPDATE products
-          SET ratings = $1
-          WHERE id = $2
-          RETURNING *
-          `,
-    [newAvgRating, productId],
-  );
+    return rows[0];
+  });
 
   res.status(200).json({
     success: true,
     message: "Review posted.",
-    review: review.rows[0],
-    product: updatedProduct.rows[0],
+    review: {
+      ...review,
+      review_id: review.id,
+      reviewer: {
+        id: review.user_id,
+        name: req.user?.name ?? review.guest_name,
+        avatar: req.user?.avatar ?? null,
+      },
+    },
+    product,
   });
 });
 
-// ======================================================
-// DELETE REVIEW
-// ======================================================
-
-export const deleteReview = catchAsyncErrors(async (req, res, next) => {
+export const deleteReview = catchAsyncErrors(async (req, res) => {
   const { productId } = req.params;
-
-  const review = await database.query(
-    `
-          DELETE FROM reviews
-          WHERE product_id = $1
-            AND user_id = $2
-          RETURNING *
-          `,
-    [productId, req.user.id],
-  );
-
-  if (review.rows.length === 0) {
-    return next(new ErrorHandler("Review not found.", 404));
-  }
-
-  // ------------------------------------------------
-  // RECALCULATE RATING
-  // ------------------------------------------------
-
-  const allReviews = await database.query(
-    `
-          SELECT AVG(rating) AS avg_rating
-          FROM reviews
-          WHERE product_id = $1
-          `,
-    [productId],
-  );
-
-  const newAvgRating = allReviews.rows[0].avg_rating;
-
-  // ------------------------------------------------
-  // UPDATE RATING
-  // ------------------------------------------------
-
-  const updatedProduct = await database.query(
-    `
-          UPDATE products
-          SET ratings = $1
-          WHERE id = $2
-          RETURNING *
-          `,
-    [newAvgRating, productId],
-  );
+  const { review, product } = await changeProductReview(productId, async (client) => {
+    const { rows } = await client.query(
+      "DELETE FROM reviews WHERE product_id = $1 AND user_id = $2 RETURNING *",
+      [productId, req.user.id],
+    );
+    if (!rows[0]) throw new ErrorHandler("Review not found.", 404);
+    return rows[0];
+  });
 
   res.status(200).json({
     success: true,
     message: "Your review has been deleted.",
-    review: review.rows[0],
-    product: updatedProduct.rows[0],
+    review,
+    product,
   });
 });
 

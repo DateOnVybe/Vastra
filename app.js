@@ -126,7 +126,7 @@ app.use("/api/v1/whatsapp", whatsappRouter);
 app.use("/api/v1/discount", discountRouter);
 
 
-createTables();
+await createTables();
 
 app.use(errorMiddleware);
 

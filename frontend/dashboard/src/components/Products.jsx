@@ -34,8 +34,6 @@ const money = (n) => `₹${Number(n || 0).toFixed(2)}`;
 
 const Products = () => {
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [page, setPage] = useState(1);
-  const [maxPage, setMaxPage] = useState(null);
   const [search, setSearch] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState({ open: false, id: null, name: "" });
 
@@ -46,24 +44,16 @@ const Products = () => {
     isUpdateProductModalOpened,
   } = useSelector((state) => state.extra);
 
-  const { products, totalProducts, fetchingProducts } = useSelector((state) => state.product);
+  const { products, totalProducts, fetchingProducts, page } = useSelector((state) => state.product);
+  const maxPage = Math.max(1, Math.ceil(totalProducts / 10));
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [page]);
 
   useEffect(() => {
-    if (totalProducts !== undefined) {
-      const newMax = Math.ceil(totalProducts / 10);
-      setMaxPage(newMax || 1);
-    }
-  }, [totalProducts]);
-
-  useEffect(() => {
-    if (maxPage && page > maxPage) {
-      setPage(maxPage);
-    }
-  }, [maxPage, page]);
+    dispatch(fetchAllProducts());
+  }, [dispatch]);
 
   const openCreate = () => {
     setSelectedProduct(null);
@@ -334,8 +324,8 @@ const Products = () => {
         {maxPage > 1 && (
           <div className="flex items-center justify-between mt-6">
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1}
+              onClick={() => dispatch(fetchAllProducts(page - 1))}
+              disabled={fetchingProducts || page === 1}
               className="flex items-center gap-1.5 text-sm font-medium text-[#5B564E] hover:text-[#8B1E3F]
                 disabled:opacity-40 disabled:cursor-not-allowed transition"
             >
@@ -345,8 +335,8 @@ const Products = () => {
               Page {page} of {maxPage}
             </p>
             <button
-              onClick={() => setPage((p) => Math.min(maxPage, p + 1))}
-              disabled={page === maxPage}
+              onClick={() => dispatch(fetchAllProducts(page + 1))}
+              disabled={fetchingProducts || page === maxPage}
               className="flex items-center gap-1.5 text-sm font-medium text-[#5B564E] hover:text-[#8B1E3F]
                 disabled:opacity-40 disabled:cursor-not-allowed transition"
             >

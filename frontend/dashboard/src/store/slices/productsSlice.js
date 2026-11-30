@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, nanoid } from "@reduxjs/toolkit";
 import { toast } from "react-toastify";
 import { axiosInstance } from "../../lib/axios";
 import {
@@ -14,6 +14,8 @@ const productSlice = createSlice({
     fetchingProducts: false,
     products: [],
     totalProducts: 0,
+    page: 1,
+    productsRequest: null,
   },
 
   reducers: {
@@ -34,12 +36,15 @@ const productSlice = createSlice({
       state.loading = false;
     },
 
-    getAllProductsRequest(state) {
+    getAllProductsRequest(state, action) {
       state.fetchingProducts = true;
+      state.productsRequest = action.payload;
     },
 
     getAllProductsSuccess(state, action) {
       state.fetchingProducts = false;
+      state.page = state.productsRequest.page;
+      state.productsRequest = null;
       state.products = action.payload.products;
       state.totalProducts =
         action.payload.totalProducts;
@@ -47,6 +52,7 @@ const productSlice = createSlice({
 
     getAllProductsFailed(state) {
       state.fetchingProducts = false;
+      state.productsRequest = null;
     },
 
     updateProductRequest(state) {
@@ -138,15 +144,23 @@ export const createNewProduct = (data) => async (dispatch) => {
 
 export const fetchAllProducts =
   (page = 1) =>
-  async (dispatch) => {
+  async (dispatch, getState) => {
+    const requestId = nanoid();
     dispatch(
-      productSlice.actions.getAllProductsRequest()
+      productSlice.actions.getAllProductsRequest({ page, requestId })
     );
 
     try {
       const res = await axiosInstance.get(
         `/product?page=${page}`
       );
+
+      if (getState().product.productsRequest?.requestId !== requestId) return;
+
+      const lastPage = Math.max(1, Math.ceil(res.data.totalProducts / 10));
+      if (page > lastPage) {
+        return dispatch(fetchAllProducts(lastPage));
+      }
 
       dispatch(
         productSlice.actions.getAllProductsSuccess({
@@ -156,6 +170,8 @@ export const fetchAllProducts =
       );
 
     } catch (error) {
+      if (getState().product.productsRequest?.requestId !== requestId) return;
+
       dispatch(
         productSlice.actions.getAllProductsFailed()
       );
@@ -269,7 +285,7 @@ export const updateProduct = (data, id) => async (dispatch) => {
 // ======================================================
 
 export const deleteProduct =
-  (id, page = 1) =>
+  (id) =>
   async (dispatch, getState) => {
     dispatch(
       productSlice.actions.deleteProductRequest()
@@ -289,7 +305,7 @@ export const deleteProduct =
           "Product deleted successfully"
       );
 
-      const { totalProducts } =
+      const { page, productsRequest, totalProducts } =
         getState().product;
 
       const updatedMaxPage = Math.max(
@@ -298,7 +314,7 @@ export const deleteProduct =
       );
 
       const validPage = Math.min(
-        page,
+        productsRequest?.page ?? page,
         updatedMaxPage
       );
 

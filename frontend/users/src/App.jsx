@@ -41,7 +41,6 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 const App = () => {
   const { authUser, isCheckingAuth } = useSelector((state) => state.auth);
-  const { products, loading: productsLoading } = useSelector((state) => state.product);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -60,16 +59,9 @@ const App = () => {
     dispatch(getUser());
   }, [dispatch]);
 
-  // Load products once on mount
+  // Load the homepage product sections once on mount.
   useEffect(() => {
-    dispatch(fetchAllProducts({
-      category: "",
-      price: "0-10000",
-      search: "",
-      rating: ""
-      , availability: "",
-      page: 1,
-    }));
+    dispatch(fetchAllProducts({ featuredOnly: true }));
   }, [dispatch]);
   // useEffect(() => {
   //    if (authUser) {

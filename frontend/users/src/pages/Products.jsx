@@ -78,17 +78,14 @@ const CATEGORIES = [
 
 
 const RATINGS = [4, 3, 2, 1];
+const PRICE_SLIDER_MAX = 30000;
 
 const Products = () => {
 
   const [showAllCategories, setShowAllCategories] = useState(false);
 
-  const visibleCategories = showAllCategories
-    ? CATEGORIES
-    : CATEGORIES.slice(0, 5);
-
   const dispatch = useDispatch();
-  const { products, totalProducts, loading } = useSelector((state) => state.product);
+  const { products, totalProducts, listingRequestId } = useSelector((state) => state.product);
 
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -96,11 +93,15 @@ const Products = () => {
   // returns them to the same page number and the same filters.
   const searchQuery = searchParams.get("search") || "";
   const selectedCategory = searchParams.get("category") || "";
+  const visibleCategories = showAllCategories
+    ? CATEGORIES
+    : CATEGORIES.filter((category, index) => index < 5 || category === selectedCategory);
   const selectedRating = Number(searchParams.get("rating")) || 0;
   const availability = searchParams.get("availability") || "";
   const minPrice = Number(searchParams.get("min")) || 0;
-  const maxPrice = searchParams.get("max") ? Number(searchParams.get("max")) : 10000;
-  const priceRange = [minPrice, maxPrice];
+  const maxPriceParam = searchParams.get("max");
+  const maxPrice = maxPriceParam === null ? PRICE_SLIDER_MAX : Number(maxPriceParam);
+  const priceFilter = minPrice > 0 || maxPriceParam !== null ? `${minPrice}-${maxPrice}` : "";
   const currentPage = Math.max(Number(searchParams.get("page")) || 1, 1);
 
   const updateParams = (changes, { resetPage = true, replace = true } = {}) => {
@@ -122,8 +123,8 @@ const Products = () => {
   const setSelectedCategory = (value) => updateParams({ category: value });
   const setSelectedRating = (value) => updateParams({ rating: value > 0 ? value : "" });
   const setAvailability = (value) => updateParams({ availability: value });
-  const setPriceRange = ([min, max]) =>
-    updateParams({ min: min > 0 ? min : "", max: max !== 10000 ? max : "" });
+  const setMaxPrice = (max) =>
+    updateParams({ max: max === PRICE_SLIDER_MAX ? "" : max });
   const setCurrentPage = (page) =>
     updateParams({ page: page > 1 ? page : "" }, { resetPage: false, replace: false });
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
@@ -132,14 +133,14 @@ const Products = () => {
     dispatch(
       fetchAllProducts({
         category: selectedCategory,
-        price: `${minPrice}-${maxPrice}`,
+        price: priceFilter,
         search: searchQuery,
         ratings: selectedRating,
         availability,
         page: currentPage,
       })
     );
-  }, [dispatch, availability, currentPage, minPrice, maxPrice, searchQuery, selectedRating, selectedCategory]);
+  }, [dispatch, availability, currentPage, priceFilter, searchQuery, selectedRating, selectedCategory]);
   
    useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -152,7 +153,7 @@ const Products = () => {
   };
 
   const hasActiveFilters =
-    selectedCategory || selectedRating > 0 || availability || priceRange[0] > 0 || priceRange[1] < 10000;
+    selectedCategory || selectedRating > 0 || availability || priceFilter;
 
   const FiltersPanel = () => (
     <div className="space-y-7">
@@ -201,17 +202,17 @@ const Products = () => {
         <div>
           <h3 className="text-sm font-semibold text-[#2A2420] mb-3">Price Range</h3>
           <div className="flex items-center gap-2 text-sm text-[#5B564E] mb-2">
-            <span>₹{priceRange[0].toLocaleString("en-IN")}</span>
-            <span>–</span>
-            <span>₹{priceRange[1].toLocaleString("en-IN")}</span>
+            <span>
+              {priceFilter ? `₹${minPrice.toLocaleString("en-IN")} – ₹${maxPrice.toLocaleString("en-IN")}` : "Any price"}
+            </span>
           </div>
           <input
             type="range"
             min={0}
-            max={30000}
+            max={PRICE_SLIDER_MAX}
             step={500}
-            value={priceRange[1]}
-            onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(Number(e.target.value))}
             className="w-full accent-[#8B1E3F]"
           />
         </div>
@@ -306,7 +307,7 @@ const Products = () => {
 
             {/* Grid */}
             <div>
-              {loading ? (
+              {listingRequestId ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
                   {[...Array(8)].map((_, i) => (
                     <div key={i} className="aspect-[3/4] rounded-2xl bg-[#EFE8DA] animate-pulse" />

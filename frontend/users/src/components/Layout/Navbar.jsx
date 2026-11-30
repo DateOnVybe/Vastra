@@ -16,7 +16,7 @@ import logo from "../../assets/VastraLogo.png";
 const NAV_LINKS = [
   { label: "Shop", to: "/products", hasDropdown: true },
   { label: "New Arrivals", to: "/products" },
-  { label: "Bridal", to: "/products" },
+  { label: "Bridal", to: "/products?category=Bridal%20Sarees" },
   { label: "Festival", to: "/products" },
   { label: "Heritage", to: "/products" },
 ];

@@ -5,7 +5,7 @@ import { axiosInstance } from "../../lib/axios";
 export const fetchAllProducts = createAsyncThunk(
   "product/fetchAll",
   async (
-    { availability = "", price = "0-1000", category = "", ratings = "", search = "", page = 1 },
+    { availability = "", price = "", category = "", ratings = "", search = "", page = 1 },
     thunkAPI
   ) => {
     try {
@@ -79,6 +79,7 @@ const productSlice = createSlice({
   name: "product",
   initialState: {
     loading: false,
+    listingRequestId: null,
     products: [],
     productDetails: {},
     totalProducts: 0,
@@ -93,18 +94,23 @@ const productSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Fetch all products
-      .addCase(fetchAllProducts.pending, (state) => {
-        state.loading = true;
+      .addCase(fetchAllProducts.pending, (state, { meta }) => {
+        if (meta.arg.featuredOnly) return;
+        state.listingRequestId = meta.requestId;
       })
-      .addCase(fetchAllProducts.fulfilled, (state, action) => {
-        state.loading = false;
-        state.products = action.payload.products;
-        state.newProducts = action.payload.newProducts;
-        state.topRatedProducts = action.payload.topRatedProducts;
-        state.totalProducts = action.payload.totalProducts;
+      .addCase(fetchAllProducts.fulfilled, (state, { meta, payload }) => {
+        if (!meta.arg.featuredOnly && state.listingRequestId !== meta.requestId) return;
+        state.newProducts = payload.newProducts;
+        state.topRatedProducts = payload.topRatedProducts;
+        if (meta.arg.featuredOnly) return;
+
+        state.listingRequestId = null;
+        state.products = payload.products;
+        state.totalProducts = payload.totalProducts;
       })
-      .addCase(fetchAllProducts.rejected, (state) => {
-        state.loading = false;
+      .addCase(fetchAllProducts.rejected, (state, { meta }) => {
+        if (state.listingRequestId !== meta.requestId) return;
+        state.listingRequestId = null;
       })
 
       // Fetch single product
