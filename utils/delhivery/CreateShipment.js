@@ -1,8 +1,5 @@
 import axios from "axios";
-import { config } from "dotenv";
 import { getWaybill } from "./getwaybill.js";
-
-config({ path: "./config/config.env" });
 
 export async function createShipment(order) {
   try {

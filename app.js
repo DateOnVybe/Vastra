@@ -1,5 +1,4 @@
 import express from "express";
-import { config } from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import fileUpload from "express-fileupload";
@@ -17,14 +16,8 @@ import paymentRouter from "./router/paymentRoutes.js";
 import whatsappRouter from "./router/whatsappRouter.js";
 import sitemapRouter from "./router/sitemapRoutes.js";
 import discountRouter from "./router/discountRoutes.js";
-console.log("GOOGLE_CLIENT_ID:", process.env.GOOGLE_CLIENT_ID);
-console.log("GOOGLE_CLIENT_SECRET:", process.env.GOOGLE_CLIENT_SECRET);
-console.log("GOOGLE_CALLBACK_URL:", process.env.GOOGLE_CALLBACK_URL);
-config();
 
 const app = express();
-
-config({ path: "./config/config.env" });
 
 // app.use(
 //   cors({

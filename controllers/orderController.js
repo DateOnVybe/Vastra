@@ -26,7 +26,6 @@ export const placeNewOrder = catchAsyncErrors(async (req, res, next) => {
   try {
     console.log("========== NEW ORDER (PENDING PAYMENT) ==========");
     console.log("BODY:", req.body);
-    console.log("USER:", req.user);
 
     const {
       full_name,

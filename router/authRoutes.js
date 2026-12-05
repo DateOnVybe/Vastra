@@ -42,16 +42,11 @@ router.get(
     failureRedirect: `${process.env.FRONTEND_URL}/login?error=oauth_failed`,
   }),
   (req, res) => {
-    console.log("✅ Google callback reached");
-    console.log("User:", req.user);
-
     const token = jwt.sign(
       { id: req.user.id, role: req.user.role },
       process.env.JWT_SECRET_KEY,
       { expiresIn: "7d" }
     );
-
-    console.log("Generated Token:", token);
 
     res.cookie("token", token, {
       httpOnly: true,
@@ -59,7 +54,6 @@ router.get(
       sameSite: "None",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
-    console.log("Cookie Set");
 
     const redirectPath = req.query.state || "/";
     res.redirect(`${process.env.FRONTEND_URL}${redirectPath}`);

@@ -1,7 +1,4 @@
 import axios from "axios";
-import { config } from "dotenv";
-
-config({ path: "./config/config.env" });
 
 export async function getWaybill() {
   try {

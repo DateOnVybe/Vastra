@@ -1,8 +1,8 @@
+import { fileURLToPath } from "node:url";
 import { config } from "dotenv";
 import { v2 as cloudinary } from "cloudinary";
 
-// ✅ Load environment variables FIRST
-config({ path: "./config/config.env" }); // Change this path if your file is elsewhere
+config({ path: fileURLToPath(new URL("./.env", import.meta.url)), quiet: true });
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLIENT_NAME,
@@ -10,7 +10,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_CLIENT_SECRET,
 });
 
-// Import app AFTER loading .env
+// Load configuration before importing modules that read it at startup.
 const { default: app } = await import("./app.js");
 
 app.listen(process.env.PORT || 5000, () => {
